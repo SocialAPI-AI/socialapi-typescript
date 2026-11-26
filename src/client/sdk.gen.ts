@@ -103,7 +103,7 @@ export const updateAccountPermissions = <ThrowOnError extends boolean = false>(o
 /**
  * Get account analytics history
  *
- * Returns daily history for a connected account: follower levels, reach, and the other metrics the platform publishes. For the account's current figures, use the live insights routes instead.
+ * Returns daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI performed for a connected account. An account with none of these in the range returns an empty series. Follower, reach and view figures are not part of this history: read them from the platform insight routes, such as GET /v1/platforms/instagram/accounts/{account_id}/summary.
  * Each series names its metric kind (gauge for a level you may diff, flow for a per-day count you may sum) and the timezone its days were cut on. Every point also carries how many subjects contributed to that day, always present and always at least 1, even for a single-subject account.
  */
 export const getAccountAnalytics = <ThrowOnError extends boolean = false>(options: Options<GetAccountAnalyticsData, ThrowOnError>): RequestResult<GetAccountAnalyticsResponses, GetAccountAnalyticsErrors, ThrowOnError> => (options.client ?? client).get<GetAccountAnalyticsResponses, GetAccountAnalyticsErrors, ThrowOnError>({
@@ -416,7 +416,7 @@ export const updateBrand = <ThrowOnError extends boolean = false>(options: Optio
 /**
  * Get brand analytics history
  *
- * Returns daily history for every account and page in a brand, summed per metric per day. A brand total always reflects the accounts the brand holds right now.
+ * Returns the daily counts of the replies, DMs and moderation SocialAPI performed for every account and page in a brand, summed per metric per day. Follower, reach and view figures are not part of this history: read them from the platform insight routes. A brand total always reflects the accounts the brand holds right now.
  * Read subjects_counted before drawing a chart. A brand whose accounts did not all report on a given day produces a lower sum for that day, and without the count that reads as a decline instead of a gap.
  */
 export const getBrandAnalytics = <ThrowOnError extends boolean = false>(options: Options<GetBrandAnalyticsData, ThrowOnError>): RequestResult<GetBrandAnalyticsResponses, GetBrandAnalyticsErrors, ThrowOnError> => (options.client ?? client).get<GetBrandAnalyticsResponses, GetBrandAnalyticsErrors, ThrowOnError>({
@@ -814,6 +814,7 @@ export const listInvites = <ThrowOnError extends boolean = false>(options: Optio
  * Creates a single-use invite link for an external user to connect a social account to a brand.
  * The brand must not already have a connected account for the specified platform, and
  * no active (unused, unexpired) invite may exist for the same brand+platform combination.
+ * Bluesky, Telegram and App Store Connect connect with credentials, not invite links: connect them with POST /v1/accounts/connect.
  */
 export const createInvite = <ThrowOnError extends boolean = false>(options: Options<CreateInviteData, ThrowOnError>): RequestResult<CreateInviteResponses, CreateInviteErrors, ThrowOnError> => (options.client ?? client).post<CreateInviteResponses, CreateInviteErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

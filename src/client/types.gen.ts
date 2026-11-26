@@ -1847,7 +1847,7 @@ export type Interaction = {
      */
     reply_to?: MessageRef;
     /**
-     * [platform: instagram] Set when the interaction is a reply to one of the account's stories
+     * [platform: instagram] One of the account's stories the person responded to. With content.text or metadata.attachments set, the DM is a reply to that story. With empty content.text and no metadata.attachments, the person acted on the story without writing anything, for example by reposting it to their own story
      */
     story?: Story;
     /**
@@ -7255,7 +7255,7 @@ export type CreateInviteData = {
 
 export type CreateInviteErrors = {
     /**
-     * Missing or invalid fields, or invalid permissions (validation.permissions_empty, validation.permission_unknown)
+     * Missing or invalid fields, a platform that does not take invite links (validation.field_invalid on platform), or invalid permissions (validation.permissions_empty, validation.permission_unknown)
      */
     400: ErrorResponse;
     /**
