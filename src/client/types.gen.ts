@@ -2426,6 +2426,10 @@ export type PatchMeRequest = {
 };
 
 export type PendingConnectionDetailResponse = {
+    /**
+     * The brand_id passed when the connection was started. Check it against the brand you expect before calling select.
+     */
+    brand_id?: string;
     connection_id: string;
     expires_at: string;
     /**
