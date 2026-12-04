@@ -10591,7 +10591,7 @@ export type CreatePostErrors = {
      */
     422: PostResponse;
     /**
-     * Monthly post limit exceeded, or the target account is over its posting velocity cap (publishing.velocity_limit; see the Retry-After header)
+     * Monthly post limit exceeded, or a target is over its posting velocity cap or your daily YouTube upload allowance (publishing.velocity_limit; see the Retry-After header)
      */
     429: ErrorResponse;
 };
@@ -10994,7 +10994,7 @@ export type PublishPostErrors = {
      */
     422: PostResponse;
     /**
-     * Monthly post limit exceeded, or the target account is over its posting velocity cap (publishing.velocity_limit; see the Retry-After header)
+     * Monthly post limit exceeded, or a target is over its posting velocity cap or your daily YouTube upload allowance (publishing.velocity_limit; see the Retry-After header)
      */
     429: ErrorResponse;
 };
@@ -11048,7 +11048,7 @@ export type RetryPostErrors = {
      */
     409: ErrorResponse;
     /**
-     * Monthly post limit exceeded, or the target account is over its posting velocity cap (publishing.velocity_limit; see the Retry-After header)
+     * Monthly post limit exceeded, or a target is over its posting velocity cap or your daily YouTube upload allowance (publishing.velocity_limit; see the Retry-After header)
      */
     429: ErrorResponse;
 };
