@@ -4206,10 +4206,12 @@ export type WhatsAppTemplateComponentDef = {
      */
     buttons?: Array<WhatsAppTemplateButtonDef>;
     /**
-     * Example carries WhatsApp's sample values, forwarded verbatim. For a TEXT
-     * BODY/HEADER it is {"body_text":[["v1","v2"]]} / {"header_text":["v1"]}; for
-     * a media HEADER it is {"header_handle":["<url-or-handle>"]}. Required for
-     * approval when the component contains variables.
+     * Example carries WhatsApp's sample values. For a TEXT BODY/HEADER it is
+     * {"body_text":[["v1","v2"]]} / {"header_text":["v1"]}. For an IMAGE, VIDEO or
+     * DOCUMENT HEADER it is {"header_handle":["<value>"]}, where the value is a
+     * public HTTPS URL, a media_id from POST /v1/media/upload, or a WhatsApp
+     * upload handle. Required for approval when the component contains variables
+     * and for every media HEADER.
      */
     example?: {
         [key: string]: unknown;
@@ -4273,18 +4275,45 @@ export type WhatsAppTemplateListResponse = {
     paging?: WhatsAppTemplateListPaging;
 };
 
+export type WhatsAppTemplateMedia = {
+    /**
+     * Filename is the file name shown to the recipient. Documents only.
+     */
+    filename?: string;
+    /**
+     * Link is a public HTTPS URL WhatsApp can download the file from.
+     */
+    link?: string;
+    /**
+     * MediaID is a media_id returned by POST /v1/media/upload.
+     */
+    media_id?: string;
+};
+
 export type WhatsAppTemplateParameter = {
+    /**
+     * Document is the header media when Type is "document" (PDF, up to 100 MB).
+     */
+    document?: WhatsAppTemplateMedia;
+    /**
+     * Image is the header media when Type is "image" (JPEG or PNG, up to 5 MB).
+     */
+    image?: WhatsAppTemplateMedia;
     /**
      * Text is the substituted value when Type is "text".
      */
     text?: string;
     /**
-     * Type is the parameter type. Only "text" is supported today.
+     * Type is the parameter type: "text", or "image", "video" or "document" for a media header.
      */
     type: WhatsAppTemplateParameterType;
+    /**
+     * Video is the header media when Type is "video" (MP4, up to 16 MB).
+     */
+    video?: WhatsAppTemplateMedia;
 };
 
-export type WhatsAppTemplateParameterType = 'text';
+export type WhatsAppTemplateParameterType = 'text' | 'image' | 'video' | 'document';
 
 export type WhatsAppTemplateValidationIssue = {
     /**

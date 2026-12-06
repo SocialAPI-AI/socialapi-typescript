@@ -1492,7 +1492,7 @@ export const syncTiktokVideos = <ThrowOnError extends boolean = false>(options: 
 /**
  * Send a template message
  *
- * Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
+ * Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
  */
 export const sendWhatsappTemplate = <ThrowOnError extends boolean = false>(options: Options<SendWhatsappTemplateData, ThrowOnError>): RequestResult<SendWhatsappTemplateResponses, SendWhatsappTemplateErrors, ThrowOnError> => (options.client ?? client).post<SendWhatsappTemplateResponses, SendWhatsappTemplateErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -1529,7 +1529,7 @@ export const listWhatsappTemplates = <ThrowOnError extends boolean = false>(opti
 /**
  * Create a message template
  *
- * Submits a new message template to the WhatsApp Business Account (WABA) for review. The request body is the raw WhatsApp Cloud API template payload (name, category, language, components). New templates start in PENDING status; Meta reviews them and the status transitions to APPROVED or REJECTED asynchronously.
+ * Submits a new message template to the WhatsApp Business Account (WABA) for review. The request body is the raw WhatsApp Cloud API template payload (name, category, language, components). New templates start in PENDING status; Meta reviews them and the status transitions to APPROVED or REJECTED asynchronously. For an IMAGE, VIDEO or DOCUMENT header, put a public HTTPS URL or a media_id from POST /v1/media/upload in example.header_handle: JPEG or PNG up to 5 MB, MP4 up to 16 MB, or PDF up to 100 MB.
  */
 export const createWhatsappTemplate = <ThrowOnError extends boolean = false>(options: Options<CreateWhatsappTemplateData, ThrowOnError>): RequestResult<CreateWhatsappTemplateResponses, CreateWhatsappTemplateErrors, ThrowOnError> => (options.client ?? client).post<CreateWhatsappTemplateResponses, CreateWhatsappTemplateErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -1663,7 +1663,7 @@ export const getWhatsappTemplate = <ThrowOnError extends boolean = false>(option
 /**
  * Edit a message template
  *
- * Updates the components of an existing message template by its WhatsApp template ID. Only APPROVED, REJECTED or PAUSED templates can be edited. Meta reviews the edit again: an edited APPROVED or PAUSED template returns to APPROVED unless it fails review. Meta allows an approved template 1 edit per 24 hours and 10 per 30 days.
+ * Updates the components of an existing message template by its WhatsApp template ID. Only APPROVED, REJECTED or PAUSED templates can be edited. Meta reviews the edit again: an edited APPROVED or PAUSED template returns to APPROVED unless it fails review. Meta allows an approved template 1 edit per 24 hours and 10 per 30 days. A media header takes example.header_handle the same way as on create.
  */
 export const updateWhatsappTemplate = <ThrowOnError extends boolean = false>(options: Options<UpdateWhatsappTemplateData, ThrowOnError>): RequestResult<UpdateWhatsappTemplateResponses, UpdateWhatsappTemplateErrors, ThrowOnError> => (options.client ?? client).put<UpdateWhatsappTemplateResponses, UpdateWhatsappTemplateErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
