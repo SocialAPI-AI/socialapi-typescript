@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.js';
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client/index.js';
-import type { AcceptInstagramCollabData, AcceptInstagramCollabErrors, AcceptInstagramCollabResponses, AddMessageReactionData, AddMessageReactionErrors, AddMessageReactionResponses, AssignFacebookPageData, AssignFacebookPageErrors, AssignFacebookPageResponses, AssignGoogleLocationData, AssignGoogleLocationErrors, AssignGoogleLocationResponses, AssignLinkedinProfileData, AssignLinkedinProfileErrors, AssignLinkedinProfileResponses, ConnectAccountData, ConnectAccountErrors, ConnectAccountResponses, CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateAutomationData, CreateAutomationErrors, CreateAutomationResponses, CreateBrandData, CreateBrandErrors, CreateBrandResponses, CreateExportData, CreateExportErrors, CreateExportResponses, CreateGoogleMediaData, CreateGoogleMediaErrors, CreateGoogleMediaResponses, CreateGooglePlaceActionLinkData, CreateGooglePlaceActionLinkErrors, CreateGooglePlaceActionLinkResponses, CreateInviteData, CreateInviteErrors, CreateInviteResponses, CreatePinterestBoardData, CreatePinterestBoardErrors, CreatePinterestBoardResponses, CreatePostData, CreatePostErrors, CreatePostResponses, CreateQueueData, CreateQueueErrors, CreateQueueResponses, CreateWebhookData, CreateWebhookErrors, CreateWebhookResponses, CreateWhatsappTemplateData, CreateWhatsappTemplateErrors, CreateWhatsappTemplateResponses, DeclineInstagramCollabData, DeclineInstagramCollabErrors, DeclineInstagramCollabResponses, DeleteAutomationData, DeleteAutomationErrors, DeleteAutomationResponses, DeleteBrandData, DeleteBrandErrors, DeleteBrandResponses, DeleteCommentData, DeleteCommentErrors, DeleteCommentResponses, DeleteGoogleMediaData, DeleteGoogleMediaErrors, DeleteGoogleMediaResponses, DeleteGooglePlaceActionLinkData, DeleteGooglePlaceActionLinkErrors, DeleteGooglePlaceActionLinkResponses, DeleteMediaData, DeleteMediaErrors, DeleteMediaResponses, DeletePinterestBoardData, DeletePinterestBoardErrors, DeletePinterestBoardResponses, DeletePostData, DeletePostErrors, DeletePostResponses, DeleteQueueData, DeleteQueueErrors, DeleteQueueResponses, DeleteWebhookData, DeleteWebhookErrors, DeleteWebhookResponses, DeleteWhatsappTemplateData, DeleteWhatsappTemplateErrors, DeleteWhatsappTemplateResponses, DeregisterWhatsappPhoneNumberData, DeregisterWhatsappPhoneNumberErrors, DeregisterWhatsappPhoneNumberResponses, DisconnectAccountData, DisconnectAccountErrors, DisconnectAccountResponses, ExchangeOauthCodeData, ExchangeOauthCodeErrors, ExchangeOauthCodeResponses, GetAccountAnalyticsData, GetAccountAnalyticsErrors, GetAccountAnalyticsResponses, GetAccountBestTimesData, GetAccountBestTimesErrors, GetAccountBestTimesResponses, GetAccountLimitsData, GetAccountLimitsErrors, GetAccountLimitsResponses, GetAccountSyncStatusData, GetAccountSyncStatusErrors, GetAccountSyncStatusResponses, GetAnalyticsOverviewData, GetAnalyticsOverviewErrors, GetAnalyticsOverviewResponses, GetAutomationData, GetAutomationErrors, GetAutomationResponses, GetBatchPostMetricsData, GetBatchPostMetricsErrors, GetBatchPostMetricsResponses, GetBrandAnalyticsData, GetBrandAnalyticsErrors, GetBrandAnalyticsResponses, GetConversationData, GetConversationErrors, GetConversationResponses, GetCreatorInfoData, GetCreatorInfoErrors, GetCreatorInfoResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserResponses, GetEventsSummaryData, GetEventsSummaryErrors, GetEventsSummaryResponses, GetExportData, GetExportErrors, GetExportResponses, GetFacebookDailyInsightsData, GetFacebookDailyInsightsErrors, GetFacebookDailyInsightsResponses, GetFacebookPageSummaryData, GetFacebookPageSummaryErrors, GetFacebookPageSummaryResponses, GetGoogleFoodMenusData, GetGoogleFoodMenusErrors, GetGoogleFoodMenusResponses, GetGoogleInsightsData, GetGoogleInsightsErrors, GetGoogleInsightsResponses, GetGoogleMediaData, GetGoogleMediaErrors, GetGoogleMediaResponses, GetInboxMediaData, GetInboxMediaErrors, GetInboxMediaResponses, GetInboxSyncStatusData, GetInboxSyncStatusErrors, GetInboxSyncStatusResponses, GetInstagramAccountSummaryData, GetInstagramAccountSummaryErrors, GetInstagramAccountSummaryResponses, GetInstagramParticipantProfileData, GetInstagramParticipantProfileErrors, GetInstagramParticipantProfileResponses, GetLinkedinInsightsData, GetLinkedinInsightsErrors, GetLinkedinInsightsResponses, GetMediaStorageData, GetMediaStorageErrors, GetMediaStorageResponses, GetMediaUploadUrlData, GetMediaUploadUrlErrors, GetMediaUploadUrlResponses, GetMigrationData, GetMigrationErrors, GetMigrationResponses, GetPendingConnectionData, GetPendingConnectionErrors, GetPendingConnectionResponses, GetPinterestAccountSummaryData, GetPinterestAccountSummaryErrors, GetPinterestAccountSummaryResponses, GetPlatformConstraintsData, GetPlatformConstraintsErrors, GetPlatformConstraintsResponses, GetPostAnalyticsData, GetPostAnalyticsErrors, GetPostAnalyticsResponses, GetPostData, GetPostErrors, GetPostMetricsData, GetPostMetricsErrors, GetPostMetricsResponses, GetPostResponses, GetQueueData, GetQueueErrors, GetQueueResponses, GetThreadsInsightsData, GetThreadsInsightsErrors, GetThreadsInsightsResponses, GetTiktokAccountSummaryData, GetTiktokAccountSummaryErrors, GetTiktokAccountSummaryResponses, GetUsageData, GetUsageErrors, GetUsageResponses, GetWebhookData, GetWebhookDeliveryData, GetWebhookDeliveryErrors, GetWebhookDeliveryResponses, GetWebhookErrors, GetWebhookResponses, GetWhatsappBusinessProfileData, GetWhatsappBusinessProfileErrors, GetWhatsappBusinessProfileResponses, GetWhatsappPhoneNumberStatusData, GetWhatsappPhoneNumberStatusErrors, GetWhatsappPhoneNumberStatusResponses, GetWhatsappTemplateData, GetWhatsappTemplateErrors, GetWhatsappTemplateResponses, GetYoutubeChannelSummaryData, GetYoutubeChannelSummaryErrors, GetYoutubeChannelSummaryResponses, HideCommentData, HideCommentErrors, HideCommentResponses, ImportPostsData, ImportPostsErrors, ImportPostsResponses, LikeCommentData, LikeCommentErrors, LikeCommentResponses, ListAccountPagesData, ListAccountPagesErrors, ListAccountPagesResponses, ListAccountsData, ListAccountsErrors, ListAccountsResponses, ListApiKeyScopesData, ListApiKeyScopesErrors, ListApiKeyScopesResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListAutomationFiringsData, ListAutomationFiringsErrors, ListAutomationFiringsResponses, ListAutomationsData, ListAutomationsErrors, ListAutomationsResponses, ListBrandsData, ListBrandsErrors, ListBrandsResponses, ListCommentedPostsData, ListCommentedPostsErrors, ListCommentedPostsResponses, ListCommentRepliesData, ListCommentRepliesErrors, ListCommentRepliesResponses, ListCommentsData, ListCommentsErrors, ListCommentsResponses, ListConversationsData, ListConversationsErrors, ListConversationsResponses, ListEventsData, ListEventsErrors, ListEventsResponses, ListExportsData, ListExportsErrors, ListExportsResponses, ListExportVideosData, ListExportVideosErrors, ListExportVideosResponses, ListFacebookLoginPagesData, ListFacebookLoginPagesErrors, ListFacebookLoginPagesResponses, ListGoogleAttributesData, ListGoogleAttributesErrors, ListGoogleAttributesResponses, ListGoogleAvailableAttributesData, ListGoogleAvailableAttributesErrors, ListGoogleAvailableAttributesResponses, ListGoogleLoginLocationsData, ListGoogleLoginLocationsErrors, ListGoogleLoginLocationsResponses, ListGoogleMediaData, ListGoogleMediaErrors, ListGoogleMediaResponses, ListGooglePlaceActionLinksData, ListGooglePlaceActionLinksErrors, ListGooglePlaceActionLinksResponses, ListGooglePlaceActionTypesData, ListGooglePlaceActionTypesErrors, ListGooglePlaceActionTypesResponses, ListGoogleSearchKeywordsData, ListGoogleSearchKeywordsErrors, ListGoogleSearchKeywordsResponses, ListInstagramCollaboratorsData, ListInstagramCollaboratorsErrors, ListInstagramCollaboratorsResponses, ListInstagramStoriesData, ListInstagramStoriesErrors, ListInstagramStoriesResponses, ListInvitesData, ListInvitesErrors, ListInvitesResponses, ListLinkedinLoginProfilesData, ListLinkedinLoginProfilesErrors, ListLinkedinLoginProfilesResponses, ListMediaData, ListMediaErrors, ListMediaResponses, ListMentionsData, ListMentionsErrors, ListMentionsResponses, ListMessagesData, ListMessagesErrors, ListMessagesResponses, ListPinterestBoardsData, ListPinterestBoardsErrors, ListPinterestBoardsResponses, ListPinterestPinsData, ListPinterestPinsErrors, ListPinterestPinsResponses, ListPostsData, ListPostsErrors, ListPostsResponses, ListQueuesData, ListQueuesErrors, ListQueuesResponses, ListReviewAccountsData, ListReviewAccountsErrors, ListReviewAccountsResponses, ListReviewsData, ListReviewsErrors, ListReviewsResponses, ListWebhookDeliveriesData, ListWebhookDeliveriesErrors, ListWebhookDeliveriesResponses, ListWebhookEventTypesData, ListWebhookEventTypesErrors, ListWebhookEventTypesResponses, ListWebhooksData, ListWebhooksErrors, ListWebhooksResponses, ListWhatsappTemplatesData, ListWhatsappTemplatesErrors, ListWhatsappTemplatesResponses, LookupThreadsProfileData, LookupThreadsProfileErrors, LookupThreadsProfileResponses, MarkConversationReadData, MarkConversationReadErrors, MarkConversationReadResponses, ModerateYoutubeCommentData, ModerateYoutubeCommentErrors, ModerateYoutubeCommentResponses, PreviewQueueData, PreviewQueueErrors, PreviewQueueResponses, PublishPostData, PublishPostErrors, PublishPostResponses, RegisterWhatsappPhoneNumberData, RegisterWhatsappPhoneNumberErrors, RegisterWhatsappPhoneNumberResponses, RemoveMessageReactionData, RemoveMessageReactionErrors, RemoveMessageReactionResponses, ReplyToCommentData, ReplyToCommentErrors, ReplyToCommentResponses, ReplyToMentionData, ReplyToMentionErrors, ReplyToMentionResponses, ReplyToReviewData, ReplyToReviewErrors, ReplyToReviewResponses, RequestWhatsappVerificationCodeData, RequestWhatsappVerificationCodeErrors, RequestWhatsappVerificationCodeResponses, RetryPostData, RetryPostErrors, RetryPostResponses, RetryWebhookDeliveryData, RetryWebhookDeliveryErrors, RetryWebhookDeliveryResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, RevokeInviteData, RevokeInviteErrors, RevokeInviteResponses, RotateApiKeyData, RotateApiKeyErrors, RotateApiKeyResponses, SelectPendingConnectionData, SelectPendingConnectionErrors, SelectPendingConnectionResponses, SendMessageData, SendMessageErrors, SendMessageResponses, SendPrivateReplyData, SendPrivateReplyErrors, SendPrivateReplyResponses, SendSenderActionData, SendSenderActionErrors, SendSenderActionResponses, SendWhatsappTemplateData, SendWhatsappTemplateErrors, SendWhatsappTemplateResponses, StartInboxSyncData, StartInboxSyncErrors, StartInboxSyncResponses, StartMigrationData, StartMigrationErrors, StartMigrationResponses, StopMigrationData, StopMigrationErrors, StopMigrationResponses, SyncAccountPostsData, SyncAccountPostsErrors, SyncAccountPostsResponses, SyncTiktokVideosData, SyncTiktokVideosErrors, SyncTiktokVideosResponses, SyncYoutubeVideosData, SyncYoutubeVideosErrors, SyncYoutubeVideosResponses, TestWebhookData, TestWebhookErrors, TestWebhookResponses, UnhideCommentData, UnhideCommentErrors, UnhideCommentResponses, UnlikeCommentData, UnlikeCommentErrors, UnlikeCommentResponses, UnpublishPostData, UnpublishPostErrors, UnpublishPostResponses, UpdateAccountPageData, UpdateAccountPageErrors, UpdateAccountPageResponses, UpdateAccountPermissionsData, UpdateAccountPermissionsErrors, UpdateAccountPermissionsResponses, UpdateApiKeyData, UpdateApiKeyErrors, UpdateApiKeyResponses, UpdateAutomationData, UpdateAutomationErrors, UpdateAutomationResponses, UpdateBrandData, UpdateBrandErrors, UpdateBrandResponses, UpdateConversationData, UpdateConversationErrors, UpdateConversationResponses, UpdateCurrentUserData, UpdateCurrentUserErrors, UpdateCurrentUserResponses, UpdateGoogleAttributesData, UpdateGoogleAttributesErrors, UpdateGoogleAttributesResponses, UpdateGoogleFoodMenusData, UpdateGoogleFoodMenusErrors, UpdateGoogleFoodMenusResponses, UpdateGoogleLocationData, UpdateGoogleLocationErrors, UpdateGoogleLocationResponses, UpdateGooglePlaceActionLinkData, UpdateGooglePlaceActionLinkErrors, UpdateGooglePlaceActionLinkResponses, UpdatePinterestBoardData, UpdatePinterestBoardErrors, UpdatePinterestBoardResponses, UpdatePostData, UpdatePostErrors, UpdatePostResponses, UpdateQueueData, UpdateQueueErrors, UpdateQueueResponses, UpdateWebhookData, UpdateWebhookErrors, UpdateWebhookResponses, UpdateWhatsappBusinessProfileData, UpdateWhatsappBusinessProfileErrors, UpdateWhatsappBusinessProfileResponses, UpdateWhatsappTemplateData, UpdateWhatsappTemplateErrors, UpdateWhatsappTemplateResponses, UpdateYoutubeCommentData, UpdateYoutubeCommentErrors, UpdateYoutubeCommentResponses, UpdateYoutubeVideoData, UpdateYoutubeVideoResponses, UploadMediaData, UploadMediaErrors, UploadMediaResponses, ValidatePostData, ValidatePostErrors, ValidatePostResponses, ValidateWhatsappTemplateData, ValidateWhatsappTemplateErrors, ValidateWhatsappTemplateResponses, VerifyMediaUploadData, VerifyMediaUploadErrors, VerifyMediaUploadResponses, VerifyWhatsappPhoneNumberData, VerifyWhatsappPhoneNumberErrors, VerifyWhatsappPhoneNumberResponses } from './types.gen.js';
+import type { AcceptInstagramCollabData, AcceptInstagramCollabErrors, AcceptInstagramCollabResponses, AddAdAudienceMembersData, AddAdAudienceMembersErrors, AddAdAudienceMembersResponses, AddMessageReactionData, AddMessageReactionErrors, AddMessageReactionResponses, AssignFacebookPageData, AssignFacebookPageErrors, AssignFacebookPageResponses, AssignGoogleLocationData, AssignGoogleLocationErrors, AssignGoogleLocationResponses, AssignLinkedinProfileData, AssignLinkedinProfileErrors, AssignLinkedinProfileResponses, BoostPostData, BoostPostErrors, BoostPostResponses, ConnectAccountData, ConnectAccountErrors, ConnectAccountResponses, CreateAdAudienceData, CreateAdAudienceErrors, CreateAdAudienceResponses, CreateAdCampaignData, CreateAdCampaignErrors, CreateAdCampaignResponses, CreateAdCreativeData, CreateAdCreativeErrors, CreateAdCreativeResponses, CreateAdData, CreateAdErrors, CreateAdResponses, CreateAdSetData, CreateAdSetErrors, CreateAdSetResponses, CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateAutomationData, CreateAutomationErrors, CreateAutomationResponses, CreateBrandData, CreateBrandErrors, CreateBrandResponses, CreateExportData, CreateExportErrors, CreateExportResponses, CreateGoogleMediaData, CreateGoogleMediaErrors, CreateGoogleMediaResponses, CreateGooglePlaceActionLinkData, CreateGooglePlaceActionLinkErrors, CreateGooglePlaceActionLinkResponses, CreateInviteData, CreateInviteErrors, CreateInviteResponses, CreatePinterestBoardData, CreatePinterestBoardErrors, CreatePinterestBoardResponses, CreatePostData, CreatePostErrors, CreatePostResponses, CreateQueueData, CreateQueueErrors, CreateQueueResponses, CreateWebhookData, CreateWebhookErrors, CreateWebhookResponses, CreateWhatsappTemplateData, CreateWhatsappTemplateErrors, CreateWhatsappTemplateResponses, DeclineInstagramCollabData, DeclineInstagramCollabErrors, DeclineInstagramCollabResponses, DeleteAdAudienceData, DeleteAdAudienceErrors, DeleteAdAudienceResponses, DeleteAdCampaignData, DeleteAdCampaignErrors, DeleteAdCampaignResponses, DeleteAdCreativeData, DeleteAdCreativeErrors, DeleteAdCreativeResponses, DeleteAdData, DeleteAdErrors, DeleteAdResponses, DeleteAdSetData, DeleteAdSetErrors, DeleteAdSetResponses, DeleteAutomationData, DeleteAutomationErrors, DeleteAutomationResponses, DeleteBrandData, DeleteBrandErrors, DeleteBrandResponses, DeleteCommentData, DeleteCommentErrors, DeleteCommentResponses, DeleteGoogleMediaData, DeleteGoogleMediaErrors, DeleteGoogleMediaResponses, DeleteGooglePlaceActionLinkData, DeleteGooglePlaceActionLinkErrors, DeleteGooglePlaceActionLinkResponses, DeleteMediaData, DeleteMediaErrors, DeleteMediaResponses, DeletePinterestBoardData, DeletePinterestBoardErrors, DeletePinterestBoardResponses, DeletePostData, DeletePostErrors, DeletePostResponses, DeleteQueueData, DeleteQueueErrors, DeleteQueueResponses, DeleteWebhookData, DeleteWebhookErrors, DeleteWebhookResponses, DeleteWhatsappTemplateData, DeleteWhatsappTemplateErrors, DeleteWhatsappTemplateResponses, DeregisterWhatsappPhoneNumberData, DeregisterWhatsappPhoneNumberErrors, DeregisterWhatsappPhoneNumberResponses, DisconnectAccountData, DisconnectAccountErrors, DisconnectAccountResponses, ExchangeOauthCodeData, ExchangeOauthCodeErrors, ExchangeOauthCodeResponses, GetAccountAnalyticsData, GetAccountAnalyticsErrors, GetAccountAnalyticsResponses, GetAccountBestTimesData, GetAccountBestTimesErrors, GetAccountBestTimesResponses, GetAccountLimitsData, GetAccountLimitsErrors, GetAccountLimitsResponses, GetAccountSyncStatusData, GetAccountSyncStatusErrors, GetAccountSyncStatusResponses, GetAdAccountData, GetAdAccountErrors, GetAdAccountResponses, GetAdAudienceData, GetAdAudienceErrors, GetAdAudienceResponses, GetAdCampaignData, GetAdCampaignErrors, GetAdCampaignResponses, GetAdCreativeData, GetAdCreativeErrors, GetAdCreativeResponses, GetAdData, GetAdErrors, GetAdInsightsData, GetAdInsightsErrors, GetAdInsightsResponses, GetAdLeadData, GetAdLeadErrors, GetAdLeadFormData, GetAdLeadFormErrors, GetAdLeadFormResponses, GetAdLeadResponses, GetAdLeadWebhookData, GetAdLeadWebhookErrors, GetAdLeadWebhookResponses, GetAdResponses, GetAdSetData, GetAdSetErrors, GetAdSetResponses, GetAnalyticsOverviewData, GetAnalyticsOverviewErrors, GetAnalyticsOverviewResponses, GetAutomationData, GetAutomationErrors, GetAutomationResponses, GetBatchPostMetricsData, GetBatchPostMetricsErrors, GetBatchPostMetricsResponses, GetBrandAnalyticsData, GetBrandAnalyticsErrors, GetBrandAnalyticsResponses, GetConversationData, GetConversationErrors, GetConversationResponses, GetCreatorInfoData, GetCreatorInfoErrors, GetCreatorInfoResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserResponses, GetEventsSummaryData, GetEventsSummaryErrors, GetEventsSummaryResponses, GetExportData, GetExportErrors, GetExportResponses, GetFacebookDailyInsightsData, GetFacebookDailyInsightsErrors, GetFacebookDailyInsightsResponses, GetFacebookPageSummaryData, GetFacebookPageSummaryErrors, GetFacebookPageSummaryResponses, GetGoogleFoodMenusData, GetGoogleFoodMenusErrors, GetGoogleFoodMenusResponses, GetGoogleInsightsData, GetGoogleInsightsErrors, GetGoogleInsightsResponses, GetGoogleMediaData, GetGoogleMediaErrors, GetGoogleMediaResponses, GetInboxMediaData, GetInboxMediaErrors, GetInboxMediaResponses, GetInboxSyncStatusData, GetInboxSyncStatusErrors, GetInboxSyncStatusResponses, GetInstagramAccountSummaryData, GetInstagramAccountSummaryErrors, GetInstagramAccountSummaryResponses, GetInstagramParticipantProfileData, GetInstagramParticipantProfileErrors, GetInstagramParticipantProfileResponses, GetLinkedinInsightsData, GetLinkedinInsightsErrors, GetLinkedinInsightsResponses, GetMediaStorageData, GetMediaStorageErrors, GetMediaStorageResponses, GetMediaUploadUrlData, GetMediaUploadUrlErrors, GetMediaUploadUrlResponses, GetMigrationData, GetMigrationErrors, GetMigrationResponses, GetPendingConnectionData, GetPendingConnectionErrors, GetPendingConnectionResponses, GetPinterestAccountSummaryData, GetPinterestAccountSummaryErrors, GetPinterestAccountSummaryResponses, GetPlatformConstraintsData, GetPlatformConstraintsErrors, GetPlatformConstraintsResponses, GetPostAnalyticsData, GetPostAnalyticsErrors, GetPostAnalyticsResponses, GetPostData, GetPostErrors, GetPostMetricsData, GetPostMetricsErrors, GetPostMetricsResponses, GetPostResponses, GetQueueData, GetQueueErrors, GetQueueResponses, GetThreadsInsightsData, GetThreadsInsightsErrors, GetThreadsInsightsResponses, GetTiktokAccountSummaryData, GetTiktokAccountSummaryErrors, GetTiktokAccountSummaryResponses, GetUsageData, GetUsageErrors, GetUsageResponses, GetWebhookData, GetWebhookDeliveryData, GetWebhookDeliveryErrors, GetWebhookDeliveryResponses, GetWebhookErrors, GetWebhookResponses, GetWhatsappBusinessProfileData, GetWhatsappBusinessProfileErrors, GetWhatsappBusinessProfileResponses, GetWhatsappPhoneNumberStatusData, GetWhatsappPhoneNumberStatusErrors, GetWhatsappPhoneNumberStatusResponses, GetWhatsappTemplateData, GetWhatsappTemplateErrors, GetWhatsappTemplateResponses, GetYoutubeChannelSummaryData, GetYoutubeChannelSummaryErrors, GetYoutubeChannelSummaryResponses, HideCommentData, HideCommentErrors, HideCommentResponses, ImportPostsData, ImportPostsErrors, ImportPostsResponses, LikeCommentData, LikeCommentErrors, LikeCommentResponses, ListAccountPagesData, ListAccountPagesErrors, ListAccountPagesResponses, ListAccountsData, ListAccountsErrors, ListAccountsResponses, ListAdAudiencesData, ListAdAudiencesErrors, ListAdAudiencesResponses, ListAdCampaignsData, ListAdCampaignsErrors, ListAdCampaignsResponses, ListAdCreativesData, ListAdCreativesErrors, ListAdCreativesResponses, ListAdLeadFormsData, ListAdLeadFormsErrors, ListAdLeadFormsResponses, ListAdLeadsData, ListAdLeadsErrors, ListAdLeadsResponses, ListAdsData, ListAdsErrors, ListAdSetsData, ListAdSetsErrors, ListAdSetsResponses, ListAdsResponses, ListApiKeyScopesData, ListApiKeyScopesErrors, ListApiKeyScopesResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListAutomationFiringsData, ListAutomationFiringsErrors, ListAutomationFiringsResponses, ListAutomationsData, ListAutomationsErrors, ListAutomationsResponses, ListBrandsData, ListBrandsErrors, ListBrandsResponses, ListCommentedPostsData, ListCommentedPostsErrors, ListCommentedPostsResponses, ListCommentRepliesData, ListCommentRepliesErrors, ListCommentRepliesResponses, ListCommentsData, ListCommentsErrors, ListCommentsResponses, ListConversationsData, ListConversationsErrors, ListConversationsResponses, ListEventsData, ListEventsErrors, ListEventsResponses, ListExportsData, ListExportsErrors, ListExportsResponses, ListExportVideosData, ListExportVideosErrors, ListExportVideosResponses, ListFacebookLoginPagesData, ListFacebookLoginPagesErrors, ListFacebookLoginPagesResponses, ListGoogleAttributesData, ListGoogleAttributesErrors, ListGoogleAttributesResponses, ListGoogleAvailableAttributesData, ListGoogleAvailableAttributesErrors, ListGoogleAvailableAttributesResponses, ListGoogleLoginLocationsData, ListGoogleLoginLocationsErrors, ListGoogleLoginLocationsResponses, ListGoogleMediaData, ListGoogleMediaErrors, ListGoogleMediaResponses, ListGooglePlaceActionLinksData, ListGooglePlaceActionLinksErrors, ListGooglePlaceActionLinksResponses, ListGooglePlaceActionTypesData, ListGooglePlaceActionTypesErrors, ListGooglePlaceActionTypesResponses, ListGoogleSearchKeywordsData, ListGoogleSearchKeywordsErrors, ListGoogleSearchKeywordsResponses, ListInstagramCollaboratorsData, ListInstagramCollaboratorsErrors, ListInstagramCollaboratorsResponses, ListInstagramStoriesData, ListInstagramStoriesErrors, ListInstagramStoriesResponses, ListInvitesData, ListInvitesErrors, ListInvitesResponses, ListLinkedinLoginProfilesData, ListLinkedinLoginProfilesErrors, ListLinkedinLoginProfilesResponses, ListMediaData, ListMediaErrors, ListMediaResponses, ListMentionsData, ListMentionsErrors, ListMentionsResponses, ListMessagesData, ListMessagesErrors, ListMessagesResponses, ListPinterestBoardsData, ListPinterestBoardsErrors, ListPinterestBoardsResponses, ListPinterestPinsData, ListPinterestPinsErrors, ListPinterestPinsResponses, ListPostsData, ListPostsErrors, ListPostsResponses, ListQueuesData, ListQueuesErrors, ListQueuesResponses, ListReviewAccountsData, ListReviewAccountsErrors, ListReviewAccountsResponses, ListReviewsData, ListReviewsErrors, ListReviewsResponses, ListWebhookDeliveriesData, ListWebhookDeliveriesErrors, ListWebhookDeliveriesResponses, ListWebhookEventTypesData, ListWebhookEventTypesErrors, ListWebhookEventTypesResponses, ListWebhooksData, ListWebhooksErrors, ListWebhooksResponses, ListWhatsappTemplatesData, ListWhatsappTemplatesErrors, ListWhatsappTemplatesResponses, LookupThreadsProfileData, LookupThreadsProfileErrors, LookupThreadsProfileResponses, MarkConversationReadData, MarkConversationReadErrors, MarkConversationReadResponses, ModerateYoutubeCommentData, ModerateYoutubeCommentErrors, ModerateYoutubeCommentResponses, PreviewQueueData, PreviewQueueErrors, PreviewQueueResponses, PublishPostData, PublishPostErrors, PublishPostResponses, RegisterWhatsappPhoneNumberData, RegisterWhatsappPhoneNumberErrors, RegisterWhatsappPhoneNumberResponses, RemoveAdAudienceMembersData, RemoveAdAudienceMembersErrors, RemoveAdAudienceMembersResponses, RemoveMessageReactionData, RemoveMessageReactionErrors, RemoveMessageReactionResponses, ReplyToCommentData, ReplyToCommentErrors, ReplyToCommentResponses, ReplyToMentionData, ReplyToMentionErrors, ReplyToMentionResponses, ReplyToReviewData, ReplyToReviewErrors, ReplyToReviewResponses, RequestWhatsappVerificationCodeData, RequestWhatsappVerificationCodeErrors, RequestWhatsappVerificationCodeResponses, RetryPostData, RetryPostErrors, RetryPostResponses, RetryWebhookDeliveryData, RetryWebhookDeliveryErrors, RetryWebhookDeliveryResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, RevokeInviteData, RevokeInviteErrors, RevokeInviteResponses, RotateApiKeyData, RotateApiKeyErrors, RotateApiKeyResponses, RunAdsQueryData, RunAdsQueryErrors, RunAdsQueryResponses, SearchAdTargetingData, SearchAdTargetingErrors, SearchAdTargetingResponses, SelectPendingConnectionData, SelectPendingConnectionErrors, SelectPendingConnectionResponses, SendAdConversionsData, SendAdConversionsErrors, SendAdConversionsResponses, SendMessageData, SendMessageErrors, SendMessageResponses, SendPrivateReplyData, SendPrivateReplyErrors, SendPrivateReplyResponses, SendSenderActionData, SendSenderActionErrors, SendSenderActionResponses, SendWhatsappTemplateData, SendWhatsappTemplateErrors, SendWhatsappTemplateResponses, StartInboxSyncData, StartInboxSyncErrors, StartInboxSyncResponses, StartMigrationData, StartMigrationErrors, StartMigrationResponses, StopMigrationData, StopMigrationErrors, StopMigrationResponses, SyncAccountPostsData, SyncAccountPostsErrors, SyncAccountPostsResponses, SyncTiktokVideosData, SyncTiktokVideosErrors, SyncTiktokVideosResponses, SyncYoutubeVideosData, SyncYoutubeVideosErrors, SyncYoutubeVideosResponses, TestWebhookData, TestWebhookErrors, TestWebhookResponses, UnhideCommentData, UnhideCommentErrors, UnhideCommentResponses, UnlikeCommentData, UnlikeCommentErrors, UnlikeCommentResponses, UnpublishPostData, UnpublishPostErrors, UnpublishPostResponses, UpdateAccountPageData, UpdateAccountPageErrors, UpdateAccountPageResponses, UpdateAccountPermissionsData, UpdateAccountPermissionsErrors, UpdateAccountPermissionsResponses, UpdateAdAudienceData, UpdateAdAudienceErrors, UpdateAdAudienceResponses, UpdateAdCampaignData, UpdateAdCampaignErrors, UpdateAdCampaignResponses, UpdateAdData, UpdateAdErrors, UpdateAdResponses, UpdateAdSetData, UpdateAdSetErrors, UpdateAdSetResponses, UpdateApiKeyData, UpdateApiKeyErrors, UpdateApiKeyResponses, UpdateAutomationData, UpdateAutomationErrors, UpdateAutomationResponses, UpdateBrandData, UpdateBrandErrors, UpdateBrandResponses, UpdateConversationData, UpdateConversationErrors, UpdateConversationResponses, UpdateCurrentUserData, UpdateCurrentUserErrors, UpdateCurrentUserResponses, UpdateGoogleAttributesData, UpdateGoogleAttributesErrors, UpdateGoogleAttributesResponses, UpdateGoogleFoodMenusData, UpdateGoogleFoodMenusErrors, UpdateGoogleFoodMenusResponses, UpdateGoogleLocationData, UpdateGoogleLocationErrors, UpdateGoogleLocationResponses, UpdateGooglePlaceActionLinkData, UpdateGooglePlaceActionLinkErrors, UpdateGooglePlaceActionLinkResponses, UpdatePinterestBoardData, UpdatePinterestBoardErrors, UpdatePinterestBoardResponses, UpdatePostData, UpdatePostErrors, UpdatePostResponses, UpdateQueueData, UpdateQueueErrors, UpdateQueueResponses, UpdateWebhookData, UpdateWebhookErrors, UpdateWebhookResponses, UpdateWhatsappBusinessProfileData, UpdateWhatsappBusinessProfileErrors, UpdateWhatsappBusinessProfileResponses, UpdateWhatsappTemplateData, UpdateWhatsappTemplateErrors, UpdateWhatsappTemplateResponses, UpdateYoutubeCommentData, UpdateYoutubeCommentErrors, UpdateYoutubeCommentResponses, UpdateYoutubeVideoData, UpdateYoutubeVideoResponses, UploadAdMediaData, UploadAdMediaErrors, UploadAdMediaResponses, UploadMediaData, UploadMediaErrors, UploadMediaResponses, ValidatePostData, ValidatePostErrors, ValidatePostResponses, ValidateWhatsappTemplateData, ValidateWhatsappTemplateErrors, ValidateWhatsappTemplateResponses, VerifyMediaUploadData, VerifyMediaUploadErrors, VerifyMediaUploadResponses, VerifyWhatsappPhoneNumberData, VerifyWhatsappPhoneNumberErrors, VerifyWhatsappPhoneNumberResponses } from './types.gen.js';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -99,6 +99,485 @@ export const updateAccountPermissions = <ThrowOnError extends boolean = false>(o
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * Get ad account
+ *
+ * Returns the connected ad account: name, currency, time zone and status. Every money field of the account's objects is in this currency. Ads platforms are in beta and must be enabled for your account. No credit cost.
+ */
+export const getAdAccount = <ThrowOnError extends boolean = false>(options: Options<GetAdAccountData, ThrowOnError>): RequestResult<GetAdAccountResponses, GetAdAccountErrors, ThrowOnError> => (options.client ?? client).get<GetAdAccountResponses, GetAdAccountErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/account',
+    ...options
+});
+
+/**
+ * List ad sets
+ *
+ * Lists the ad account's ad sets (ad groups on Google and TikTok), optionally of one campaign. No credit cost.
+ */
+export const listAdSets = <ThrowOnError extends boolean = false>(options: Options<ListAdSetsData, ThrowOnError>): RequestResult<ListAdSetsResponses, ListAdSetsErrors, ThrowOnError> => (options.client ?? client).get<ListAdSetsResponses, ListAdSetsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/ad-sets',
+    ...options
+});
+
+/**
+ * Create ad set
+ *
+ * Creates an ad set (an ad group on Google and TikTok) in a campaign. It is created paused unless status is active. No credit cost.
+ */
+export const createAdSet = <ThrowOnError extends boolean = false>(options: Options<CreateAdSetData, ThrowOnError>): RequestResult<CreateAdSetResponses, CreateAdSetErrors, ThrowOnError> => (options.client ?? client).post<CreateAdSetResponses, CreateAdSetErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/ad-sets',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete ad set
+ *
+ * Deletes an ad set with its ads. This cannot be undone. No credit cost.
+ */
+export const deleteAdSet = <ThrowOnError extends boolean = false>(options: Options<DeleteAdSetData, ThrowOnError>): RequestResult<DeleteAdSetResponses, DeleteAdSetErrors, ThrowOnError> => (options.client ?? client).delete<DeleteAdSetResponses, DeleteAdSetErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/ad-sets/{ad_set_id}',
+    ...options
+});
+
+/**
+ * Get ad set
+ *
+ * Returns one ad set of the ad account. No credit cost.
+ */
+export const getAdSet = <ThrowOnError extends boolean = false>(options: Options<GetAdSetData, ThrowOnError>): RequestResult<GetAdSetResponses, GetAdSetErrors, ThrowOnError> => (options.client ?? client).get<GetAdSetResponses, GetAdSetErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/ad-sets/{ad_set_id}',
+    ...options
+});
+
+/**
+ * Update ad set
+ *
+ * Changes the fields you send; the others stay as they are. campaign_id cannot change. No credit cost.
+ */
+export const updateAdSet = <ThrowOnError extends boolean = false>(options: Options<UpdateAdSetData, ThrowOnError>): RequestResult<UpdateAdSetResponses, UpdateAdSetErrors, ThrowOnError> => (options.client ?? client).patch<UpdateAdSetResponses, UpdateAdSetErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/ad-sets/{ad_set_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List ads
+ *
+ * Lists the ad account's ads, optionally of one campaign or ad set. No credit cost.
+ */
+export const listAds = <ThrowOnError extends boolean = false>(options: Options<ListAdsData, ThrowOnError>): RequestResult<ListAdsResponses, ListAdsErrors, ThrowOnError> => (options.client ?? client).get<ListAdsResponses, ListAdsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/ads',
+    ...options
+});
+
+/**
+ * Create ad
+ *
+ * Creates an ad in an ad set from creative_id, or from a creative created with it. It is created paused unless status is active. No credit cost.
+ */
+export const createAd = <ThrowOnError extends boolean = false>(options: Options<CreateAdData, ThrowOnError>): RequestResult<CreateAdResponses, CreateAdErrors, ThrowOnError> => (options.client ?? client).post<CreateAdResponses, CreateAdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/ads',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete ad
+ *
+ * Deletes an ad. This cannot be undone. No credit cost.
+ */
+export const deleteAd = <ThrowOnError extends boolean = false>(options: Options<DeleteAdData, ThrowOnError>): RequestResult<DeleteAdResponses, DeleteAdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteAdResponses, DeleteAdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/ads/{ad_id}',
+    ...options
+});
+
+/**
+ * Get ad
+ *
+ * Returns one ad of the ad account, with its review status. No credit cost.
+ */
+export const getAd = <ThrowOnError extends boolean = false>(options: Options<GetAdData, ThrowOnError>): RequestResult<GetAdResponses, GetAdErrors, ThrowOnError> => (options.client ?? client).get<GetAdResponses, GetAdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/ads/{ad_id}',
+    ...options
+});
+
+/**
+ * Update ad
+ *
+ * Changes the fields you send; the others stay as they are. ad_set_id cannot change. No credit cost.
+ */
+export const updateAd = <ThrowOnError extends boolean = false>(options: Options<UpdateAdData, ThrowOnError>): RequestResult<UpdateAdResponses, UpdateAdErrors, ThrowOnError> => (options.client ?? client).patch<UpdateAdResponses, UpdateAdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/ads/{ad_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List audiences
+ *
+ * Lists the ad account's saved audiences. No credit cost.
+ */
+export const listAdAudiences = <ThrowOnError extends boolean = false>(options: Options<ListAdAudiencesData, ThrowOnError>): RequestResult<ListAdAudiencesResponses, ListAdAudiencesErrors, ThrowOnError> => (options.client ?? client).get<ListAdAudiencesResponses, ListAdAudiencesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/audiences',
+    ...options
+});
+
+/**
+ * Create audience
+ *
+ * Creates a customer list, filled with the members routes, or a lookalike of source_audience_id. No credit cost.
+ */
+export const createAdAudience = <ThrowOnError extends boolean = false>(options: Options<CreateAdAudienceData, ThrowOnError>): RequestResult<CreateAdAudienceResponses, CreateAdAudienceErrors, ThrowOnError> => (options.client ?? client).post<CreateAdAudienceResponses, CreateAdAudienceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/audiences',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete audience
+ *
+ * Deletes an audience. This cannot be undone. No credit cost.
+ */
+export const deleteAdAudience = <ThrowOnError extends boolean = false>(options: Options<DeleteAdAudienceData, ThrowOnError>): RequestResult<DeleteAdAudienceResponses, DeleteAdAudienceErrors, ThrowOnError> => (options.client ?? client).delete<DeleteAdAudienceResponses, DeleteAdAudienceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/audiences/{audience_id}',
+    ...options
+});
+
+/**
+ * Get audience
+ *
+ * Returns one audience of the ad account. No credit cost.
+ */
+export const getAdAudience = <ThrowOnError extends boolean = false>(options: Options<GetAdAudienceData, ThrowOnError>): RequestResult<GetAdAudienceResponses, GetAdAudienceErrors, ThrowOnError> => (options.client ?? client).get<GetAdAudienceResponses, GetAdAudienceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/audiences/{audience_id}',
+    ...options
+});
+
+/**
+ * Update audience
+ *
+ * Changes the name, description or options you send. type and source_audience_id cannot change. No credit cost.
+ */
+export const updateAdAudience = <ThrowOnError extends boolean = false>(options: Options<UpdateAdAudienceData, ThrowOnError>): RequestResult<UpdateAdAudienceResponses, UpdateAdAudienceErrors, ThrowOnError> => (options.client ?? client).patch<UpdateAdAudienceResponses, UpdateAdAudienceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/audiences/{audience_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Add audience members
+ *
+ * Adds up to 10000 people to a customer list. Send plain identifiers, or lowercase SHA-256 hex with hashed true. Each entry needs an email, a phone, an external_id, or a first and last name. No credit cost.
+ */
+export const addAdAudienceMembers = <ThrowOnError extends boolean = false>(options: Options<AddAdAudienceMembersData, ThrowOnError>): RequestResult<AddAdAudienceMembersResponses, AddAdAudienceMembersErrors, ThrowOnError> => (options.client ?? client).post<AddAdAudienceMembersResponses, AddAdAudienceMembersErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/audiences/{audience_id}/members',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Remove audience members
+ *
+ * Removes up to 10000 people from a customer list, matched on the same identifiers they were added with. No credit cost.
+ */
+export const removeAdAudienceMembers = <ThrowOnError extends boolean = false>(options: Options<RemoveAdAudienceMembersData, ThrowOnError>): RequestResult<RemoveAdAudienceMembersResponses, RemoveAdAudienceMembersErrors, ThrowOnError> => (options.client ?? client).post<RemoveAdAudienceMembersResponses, RemoveAdAudienceMembersErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/audiences/{audience_id}/members/remove',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Boost post
+ *
+ * Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
+ */
+export const boostPost = <ThrowOnError extends boolean = false>(options: Options<BoostPostData, ThrowOnError>): RequestResult<BoostPostResponses, BoostPostErrors, ThrowOnError> => (options.client ?? client).post<BoostPostResponses, BoostPostErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/boosts',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List campaigns
+ *
+ * Lists the ad account's campaigns, newest first as the platform orders them. No credit cost.
+ */
+export const listAdCampaigns = <ThrowOnError extends boolean = false>(options: Options<ListAdCampaignsData, ThrowOnError>): RequestResult<ListAdCampaignsResponses, ListAdCampaignsErrors, ThrowOnError> => (options.client ?? client).get<ListAdCampaignsResponses, ListAdCampaignsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/campaigns',
+    ...options
+});
+
+/**
+ * Create campaign
+ *
+ * Creates a campaign. It is created paused unless status is active. Budgets are decimal strings in the account currency. Platform-only settings go in options. No credit cost.
+ */
+export const createAdCampaign = <ThrowOnError extends boolean = false>(options: Options<CreateAdCampaignData, ThrowOnError>): RequestResult<CreateAdCampaignResponses, CreateAdCampaignErrors, ThrowOnError> => (options.client ?? client).post<CreateAdCampaignResponses, CreateAdCampaignErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/campaigns',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete campaign
+ *
+ * Deletes a campaign with its ad sets and ads. This cannot be undone. No credit cost.
+ */
+export const deleteAdCampaign = <ThrowOnError extends boolean = false>(options: Options<DeleteAdCampaignData, ThrowOnError>): RequestResult<DeleteAdCampaignResponses, DeleteAdCampaignErrors, ThrowOnError> => (options.client ?? client).delete<DeleteAdCampaignResponses, DeleteAdCampaignErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/campaigns/{campaign_id}',
+    ...options
+});
+
+/**
+ * Get campaign
+ *
+ * Returns one campaign of the ad account. No credit cost.
+ */
+export const getAdCampaign = <ThrowOnError extends boolean = false>(options: Options<GetAdCampaignData, ThrowOnError>): RequestResult<GetAdCampaignResponses, GetAdCampaignErrors, ThrowOnError> => (options.client ?? client).get<GetAdCampaignResponses, GetAdCampaignErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/campaigns/{campaign_id}',
+    ...options
+});
+
+/**
+ * Update campaign
+ *
+ * Changes the fields you send; the others stay as they are. Set status to active, paused or archived. No credit cost.
+ */
+export const updateAdCampaign = <ThrowOnError extends boolean = false>(options: Options<UpdateAdCampaignData, ThrowOnError>): RequestResult<UpdateAdCampaignResponses, UpdateAdCampaignErrors, ThrowOnError> => (options.client ?? client).patch<UpdateAdCampaignResponses, UpdateAdCampaignErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/campaigns/{campaign_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Send conversions
+ *
+ * Sends up to 1000 server-side conversion events to one destination: a Meta dataset, a Google conversion action, or a TikTok pixel. Send identifiers in user_data plain, or as lowercase SHA-256 hex with hashed true. No credit cost.
+ */
+export const sendAdConversions = <ThrowOnError extends boolean = false>(options: Options<SendAdConversionsData, ThrowOnError>): RequestResult<SendAdConversionsResponses, SendAdConversionsErrors, ThrowOnError> => (options.client ?? client).post<SendAdConversionsResponses, SendAdConversionsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/conversions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List creatives
+ *
+ * Lists the ad account's creatives. No credit cost.
+ */
+export const listAdCreatives = <ThrowOnError extends boolean = false>(options: Options<ListAdCreativesData, ThrowOnError>): RequestResult<ListAdCreativesResponses, ListAdCreativesErrors, ThrowOnError> => (options.client ?? client).get<ListAdCreativesResponses, ListAdCreativesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/creatives',
+    ...options
+});
+
+/**
+ * Create creative
+ *
+ * Creates a creative from media_ids returned by the media upload, or from post_id to reuse an existing post. No credit cost.
+ */
+export const createAdCreative = <ThrowOnError extends boolean = false>(options: Options<CreateAdCreativeData, ThrowOnError>): RequestResult<CreateAdCreativeResponses, CreateAdCreativeErrors, ThrowOnError> => (options.client ?? client).post<CreateAdCreativeResponses, CreateAdCreativeErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/creatives',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete creative
+ *
+ * Deletes a creative that no ad uses. This cannot be undone. No credit cost.
+ */
+export const deleteAdCreative = <ThrowOnError extends boolean = false>(options: Options<DeleteAdCreativeData, ThrowOnError>): RequestResult<DeleteAdCreativeResponses, DeleteAdCreativeErrors, ThrowOnError> => (options.client ?? client).delete<DeleteAdCreativeResponses, DeleteAdCreativeErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/creatives/{creative_id}',
+    ...options
+});
+
+/**
+ * Get creative
+ *
+ * Returns one creative of the ad account. No credit cost.
+ */
+export const getAdCreative = <ThrowOnError extends boolean = false>(options: Options<GetAdCreativeData, ThrowOnError>): RequestResult<GetAdCreativeResponses, GetAdCreativeErrors, ThrowOnError> => (options.client ?? client).get<GetAdCreativeResponses, GetAdCreativeErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/creatives/{creative_id}',
+    ...options
+});
+
+/**
+ * Get ad insights
+ *
+ * Reports performance for the account or for its campaigns, ad sets or ads between two dates in the ad account time zone. Money is in the account currency. No credit cost.
+ */
+export const getAdInsights = <ThrowOnError extends boolean = false>(options: Options<GetAdInsightsData, ThrowOnError>): RequestResult<GetAdInsightsResponses, GetAdInsightsErrors, ThrowOnError> => (options.client ?? client).get<GetAdInsightsResponses, GetAdInsightsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/insights',
+    ...options
+});
+
+/**
+ * List lead forms
+ *
+ * Lists the ad account's lead forms. No credit cost.
+ */
+export const listAdLeadForms = <ThrowOnError extends boolean = false>(options: Options<ListAdLeadFormsData, ThrowOnError>): RequestResult<ListAdLeadFormsResponses, ListAdLeadFormsErrors, ThrowOnError> => (options.client ?? client).get<ListAdLeadFormsResponses, ListAdLeadFormsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/lead-forms',
+    ...options
+});
+
+/**
+ * Get lead form
+ *
+ * Returns one lead form with its questions. No credit cost.
+ */
+export const getAdLeadForm = <ThrowOnError extends boolean = false>(options: Options<GetAdLeadFormData, ThrowOnError>): RequestResult<GetAdLeadFormResponses, GetAdLeadFormErrors, ThrowOnError> => (options.client ?? client).get<GetAdLeadFormResponses, GetAdLeadFormErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/lead-forms/{form_id}',
+    ...options
+});
+
+/**
+ * Get lead webhook setup
+ *
+ * Returns the webhook URL and key to enter in the webhook settings of a Google Ads lead form. Each new lead then sends the ads.lead.created webhook for this account. Only google_ads accounts need this setup: on meta_ads and tiktok_ads accounts lead webhooks work as soon as the account is connected, and this endpoint returns resource.not_supported. Read the URL and key again after connecting the ad account anew. No credit cost.
+ */
+export const getAdLeadWebhook = <ThrowOnError extends boolean = false>(options: Options<GetAdLeadWebhookData, ThrowOnError>): RequestResult<GetAdLeadWebhookResponses, GetAdLeadWebhookErrors, ThrowOnError> => (options.client ?? client).get<GetAdLeadWebhookResponses, GetAdLeadWebhookErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/lead-webhook',
+    ...options
+});
+
+/**
+ * List leads
+ *
+ * Lists submitted leads with their answers, optionally of one form and since a time. The ads.lead.created webhook names each new lead's id. No credit cost.
+ */
+export const listAdLeads = <ThrowOnError extends boolean = false>(options: Options<ListAdLeadsData, ThrowOnError>): RequestResult<ListAdLeadsResponses, ListAdLeadsErrors, ThrowOnError> => (options.client ?? client).get<ListAdLeadsResponses, ListAdLeadsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/leads',
+    ...options
+});
+
+/**
+ * Get lead
+ *
+ * Returns one lead with its answers. No credit cost.
+ */
+export const getAdLead = <ThrowOnError extends boolean = false>(options: Options<GetAdLeadData, ThrowOnError>): RequestResult<GetAdLeadResponses, GetAdLeadErrors, ThrowOnError> => (options.client ?? client).get<GetAdLeadResponses, GetAdLeadErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/leads/{lead_id}',
+    ...options
+});
+
+/**
+ * Upload ad media
+ *
+ * Uploads an image or video to the ad account, from a public url or as a file, and returns the platform media reference to put in a creative's media_ids. No credit cost.
+ */
+export const uploadAdMedia = <ThrowOnError extends boolean = false>(options: Options<UploadAdMediaData, ThrowOnError>): RequestResult<UploadAdMediaResponses, UploadAdMediaErrors, ThrowOnError> => (options.client ?? client).post<UploadAdMediaResponses, UploadAdMediaErrors, ThrowOnError>({
+    ...formDataBodySerializer,
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/media',
+    ...options,
+    headers: {
+        'Content-Type': null,
+        ...options.headers
+    }
+});
+
+/**
+ * Run ads query
+ *
+ * Runs a Google Ads Query Language query against a google_ads account and returns its rows in Google's own shape. Other platforms answer resource.not_supported. No credit cost.
+ */
+export const runAdsQuery = <ThrowOnError extends boolean = false>(options: Options<RunAdsQueryData, ThrowOnError>): RequestResult<RunAdsQueryResponses, RunAdsQueryErrors, ThrowOnError> => (options.client ?? client).post<RunAdsQueryResponses, RunAdsQueryErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/query',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Search targeting
+ *
+ * Finds targeting options by name. Put the returned ids in an ad set's or boost's targeting. No credit cost.
+ */
+export const searchAdTargeting = <ThrowOnError extends boolean = false>(options: Options<SearchAdTargetingData, ThrowOnError>): RequestResult<SearchAdTargetingResponses, SearchAdTargetingErrors, ThrowOnError> => (options.client ?? client).get<SearchAdTargetingResponses, SearchAdTargetingErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/accounts/{account_id}/ads/targeting/search',
+    ...options
 });
 
 /**

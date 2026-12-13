@@ -183,6 +183,498 @@ export type ActionOutcomeStatus = 'sent' | 'failed';
 
 export type ActionType = 'hide_comment' | 'reply_comment' | 'private_reply' | 'send_dm';
 
+export type Ad = {
+    ad_set_id: string;
+    campaign_id?: string;
+    created_at?: string;
+    creative_id?: string;
+    id: string;
+    name: string;
+    platform_status: string;
+    raw?: {
+        [key: string]: unknown;
+    };
+    review_feedback?: string;
+    review_status?: AdReviewStatus;
+    status: AdStatus;
+    updated_at?: string;
+};
+
+export type AdAccount = {
+    /**
+     * ISO 4217 currency every money field of this account is in.
+     */
+    currency: string;
+    id: string;
+    name: string;
+    platform_status: string;
+    raw?: {
+        [key: string]: unknown;
+    };
+    status: AdStatus;
+    /**
+     * IANA time zone insights dates are reported in.
+     */
+    timezone: string;
+};
+
+export type AdAudience = {
+    /**
+     * Approximate size the platform reports, when it reports one.
+     */
+    approximate_size?: number;
+    description?: string;
+    id: string;
+    name: string;
+    platform_status?: string;
+    raw?: {
+        [key: string]: unknown;
+    };
+    source_audience_id?: string;
+    type: AdAudienceType;
+};
+
+export type AdAudienceInput = {
+    description?: string;
+    name?: string;
+    options?: {
+        [key: string]: unknown;
+    };
+    source_audience_id?: string;
+    type?: AdAudienceType;
+};
+
+export type AdAudienceMember = {
+    /**
+     * ISO 3166-1 alpha-2.
+     */
+    country?: string;
+    email?: string;
+    external_id?: string;
+    first_name?: string;
+    last_name?: string;
+    phone?: string;
+    postal_code?: string;
+};
+
+export type AdAudienceMembersRequest = {
+    /**
+     * True when email, phone, first_name, last_name and external_id are already lowercase SHA-256 hex.
+     */
+    hashed?: boolean;
+    /**
+     * 1 to 10000 members.
+     */
+    members: Array<AdAudienceMember>;
+};
+
+export type AdAudienceMembersResult = {
+    raw?: {
+        [key: string]: unknown;
+    };
+    received: number;
+};
+
+export type AdAudienceType = 'customer_list' | 'lookalike' | 'other';
+
+export type AdAudiencesResponse = {
+    data: Array<AdAudience>;
+    pagination: PaginationInfo;
+};
+
+export type AdBoostRequest = {
+    daily_budget?: string;
+    end_time?: string;
+    lifetime_budget?: string;
+    name?: string;
+    objective?: string;
+    options?: {
+        [key: string]: unknown;
+    };
+    /**
+     * The platform's own post id, for a post not published through SocialAPI.
+     */
+    platform_post_id?: string;
+    /**
+     * SocialAPI post id of a published post on a platform this ad account can promote (Facebook or Instagram for meta_ads, TikTok for tiktok_ads).
+     */
+    post_id?: string;
+    /**
+     * Where platform_post_id lives: facebook, instagram or tiktok.
+     */
+    source_platform?: string;
+    start_time?: string;
+    status?: AdStatus;
+    targeting?: AdTargeting;
+};
+
+export type AdBoostResult = {
+    ad_id: string;
+    ad_set_id: string;
+    campaign_id: string;
+    raw?: {
+        [key: string]: unknown;
+    };
+    status: AdStatus;
+};
+
+export type AdCampaign = {
+    created_at?: string;
+    daily_budget?: string;
+    end_time?: string;
+    id: string;
+    lifetime_budget?: string;
+    name: string;
+    objective?: string;
+    platform_status: string;
+    raw?: {
+        [key: string]: unknown;
+    };
+    review_feedback?: string;
+    review_status?: AdReviewStatus;
+    start_time?: string;
+    status: AdStatus;
+    updated_at?: string;
+};
+
+export type AdCampaignInput = {
+    daily_budget?: string;
+    end_time?: string;
+    lifetime_budget?: string;
+    name?: string;
+    /**
+     * Platform objective, such as OUTCOME_TRAFFIC (Meta), TRAFFIC (TikTok) or an advertising channel type (Google).
+     */
+    objective?: string;
+    options?: {
+        [key: string]: unknown;
+    };
+    start_time?: string;
+    /**
+     * active or paused. Creates default to paused.
+     */
+    status?: AdStatus;
+};
+
+export type AdCampaignsResponse = {
+    data: Array<AdCampaign>;
+    pagination: PaginationInfo;
+};
+
+export type AdConversionBatch = {
+    destination_id: string;
+    events: Array<AdConversionEvent>;
+    /**
+     * True when every identifier in user_data is already SHA-256 hex.
+     */
+    hashed?: boolean;
+};
+
+export type AdConversionCustomData = {
+    content_ids?: Array<string>;
+    content_type?: string;
+    currency?: string;
+    num_items?: number;
+    order_id?: string;
+    /**
+     * Decimal string in Currency's major unit.
+     */
+    value?: string;
+};
+
+export type AdConversionEvent = {
+    action_source?: string;
+    custom_data?: AdConversionCustomData;
+    /**
+     * Deduplication id shared with the browser event, when there is one.
+     */
+    event_id?: string;
+    event_name: string;
+    event_time: string;
+    options?: {
+        [key: string]: unknown;
+    };
+    user_data: AdConversionUserData;
+};
+
+export type AdConversionResult = {
+    raw?: {
+        [key: string]: unknown;
+    };
+    received: number;
+};
+
+export type AdConversionUserData = {
+    /**
+     * Platform browser id: fbp (Meta), ttp (TikTok).
+     */
+    browser_id?: string;
+    /**
+     * Platform click id: fbc (Meta), gclid (Google), ttclid (TikTok).
+     */
+    click_id?: string;
+    client_ip_address?: string;
+    client_user_agent?: string;
+    country?: string;
+    email?: string;
+    external_id?: string;
+    first_name?: string;
+    last_name?: string;
+    phone?: string;
+    postal_code?: string;
+};
+
+export type AdCreative = {
+    body?: string;
+    call_to_action?: string;
+    id: string;
+    link_url?: string;
+    media_ids?: Array<string>;
+    name?: string;
+    post_id?: string;
+    raw?: {
+        [key: string]: unknown;
+    };
+    title?: string;
+};
+
+export type AdCreativeInput = {
+    body?: string;
+    call_to_action?: string;
+    link_url?: string;
+    media_ids?: Array<string>;
+    name?: string;
+    options?: {
+        [key: string]: unknown;
+    };
+    post_id?: string;
+    title?: string;
+};
+
+export type AdCreativesResponse = {
+    data: Array<AdCreative>;
+    pagination: PaginationInfo;
+};
+
+export type AdInput = {
+    ad_set_id?: string;
+    creative?: AdCreativeInput;
+    creative_id?: string;
+    name?: string;
+    options?: {
+        [key: string]: unknown;
+    };
+    status?: AdStatus;
+};
+
+export type AdInsightsRecord = {
+    /**
+     * Values of the requested breakdowns for this row, keyed by breakdown name.
+     */
+    breakdowns?: {
+        [key: string]: string;
+    };
+    clicks?: string;
+    conversions?: string;
+    cpc?: string;
+    cpm?: string;
+    ctr?: string;
+    /**
+     * YYYY-MM-DD in the ad account time zone.
+     */
+    date_start: string;
+    date_stop: string;
+    impressions?: string;
+    level: AdObjectType;
+    /**
+     * Requested metrics outside the fields above, keyed by metric name.
+     */
+    metrics?: {
+        [key: string]: string;
+    };
+    object_id: string;
+    object_name?: string;
+    raw?: {
+        [key: string]: unknown;
+    };
+    reach?: string;
+    spend?: string;
+};
+
+export type AdInsightsResponse = {
+    data: Array<AdInsightsRecord>;
+};
+
+export type AdLead = {
+    ad_id?: string;
+    campaign_id?: string;
+    created_at?: string;
+    fields?: Array<AdLeadField>;
+    form_id: string;
+    id: string;
+    raw?: {
+        [key: string]: unknown;
+    };
+};
+
+export type AdLeadField = {
+    name: string;
+    values?: Array<string>;
+};
+
+export type AdLeadForm = {
+    created_at?: string;
+    id: string;
+    name: string;
+    platform_status?: string;
+    questions?: Array<AdLeadFormQuestion>;
+    raw?: {
+        [key: string]: unknown;
+    };
+};
+
+export type AdLeadFormQuestion = {
+    key: string;
+    label?: string;
+    type?: string;
+};
+
+export type AdLeadFormsResponse = {
+    data: Array<AdLeadForm>;
+    pagination: PaginationInfo;
+};
+
+export type AdLeadWebhook = {
+    /**
+     * Webhook key to enter next to the URL. It belongs to this connected account: keep it confidential.
+     */
+    key: string;
+    /**
+     * Webhook URL to enter on the lead form.
+     */
+    url: string;
+};
+
+export type AdLeadsResponse = {
+    data: Array<AdLead>;
+    pagination: PaginationInfo;
+};
+
+export type AdMedia = {
+    id: string;
+    raw?: {
+        [key: string]: unknown;
+    };
+    type: AdMediaType;
+    url?: string;
+};
+
+export type AdMediaType = 'image' | 'video';
+
+export type AdObjectType = 'account' | 'campaign' | 'ad_set' | 'ad' | 'creative';
+
+export type AdQueryInput = {
+    cursor?: string;
+    page_size?: number;
+    query: string;
+};
+
+export type AdQueryResult = {
+    next_cursor?: string;
+    rows?: Array<{
+        [key: string]: unknown;
+    }>;
+};
+
+export type AdReviewStatus = 'pending' | 'approved' | 'rejected' | 'limited';
+
+export type AdSet = {
+    bid_amount?: string;
+    billing_event?: string;
+    campaign_id: string;
+    created_at?: string;
+    daily_budget?: string;
+    end_time?: string;
+    id: string;
+    lifetime_budget?: string;
+    name: string;
+    optimization_goal?: string;
+    platform_status: string;
+    raw?: {
+        [key: string]: unknown;
+    };
+    review_feedback?: string;
+    review_status?: AdReviewStatus;
+    start_time?: string;
+    status: AdStatus;
+    targeting?: AdTargeting;
+    updated_at?: string;
+};
+
+export type AdSetInput = {
+    bid_amount?: string;
+    billing_event?: string;
+    campaign_id?: string;
+    daily_budget?: string;
+    end_time?: string;
+    lifetime_budget?: string;
+    name?: string;
+    optimization_goal?: string;
+    options?: {
+        [key: string]: unknown;
+    };
+    start_time?: string;
+    status?: AdStatus;
+    targeting?: AdTargeting;
+};
+
+export type AdSetsResponse = {
+    data: Array<AdSet>;
+    pagination: PaginationInfo;
+};
+
+export type AdStatus = 'active' | 'paused' | 'archived' | 'deleted';
+
+export type AdTargeting = {
+    age_max?: number;
+    age_min?: number;
+    behaviors?: Array<string>;
+    demographics?: Array<string>;
+    /**
+     * male, female; empty means all.
+     */
+    genders?: Array<string>;
+    interests?: Array<string>;
+    keywords?: Array<string>;
+    languages?: Array<string>;
+    locations?: Array<string>;
+    topics?: Array<string>;
+};
+
+export type AdTargetingOption = {
+    id: string;
+    name: string;
+    /**
+     * Category path, broadest first.
+     */
+    path?: Array<string>;
+    raw?: {
+        [key: string]: unknown;
+    };
+    type: AdTargetingType;
+};
+
+export type AdTargetingSearchResponse = {
+    data: Array<AdTargetingOption>;
+};
+
+export type AdTargetingType = 'interest' | 'location' | 'behavior' | 'demographic' | 'keyword' | 'topic';
+
+export type AdsResponse = {
+    data: Array<Ad>;
+    pagination: PaginationInfo;
+};
+
 export type AnalyticsCoverage = {
     /**
      * DaysCounted is how many of those days have at least one point.
@@ -2624,7 +3116,7 @@ export type PinterestSummaryResponse = {
     username: string;
 };
 
-export type Platform = 'app_store_connect' | 'bluesky' | 'facebook' | 'google' | 'instagram' | 'instagram_fb' | 'linkedin' | 'linkedin_page' | 'pinterest' | 'telegram' | 'threads' | 'tiktok' | 'twitter' | 'whatsapp' | 'youtube' | 'zalo';
+export type Platform = 'app_store_connect' | 'bluesky' | 'facebook' | 'google' | 'google_ads' | 'instagram' | 'instagram_fb' | 'linkedin' | 'linkedin_page' | 'meta_ads' | 'pinterest' | 'telegram' | 'threads' | 'tiktok' | 'tiktok_ads' | 'twitter' | 'whatsapp' | 'youtube' | 'zalo';
 
 export type PlatformConstraints = {
     carousel: CarouselConstraints;
@@ -4088,14 +4580,14 @@ export type WebhookEndpointItem = {
 
 export type WebhookEventInfo = {
     /**
-     * "posts" | "inbox" | "accounts"
+     * "posts" | "inbox" | "accounts" | "ads"
      */
     category: string;
     description: string;
     event: string;
 };
 
-export type WebhookEventType = 'post.scheduled' | 'post.published' | 'post.failed' | 'post.partial' | 'post.updated' | 'post.deleted' | 'post.unpublished' | 'post.retried' | 'comment.received' | 'dm.received' | 'dm.sent' | 'dm.referral' | 'dm.postback' | 'dm.deleted' | 'dm.status.sent' | 'dm.status.delivered' | 'dm.status.read' | 'dm.status.failed' | 'review.received' | 'review.updated' | 'mention.received' | 'account.connected' | 'account.disconnected' | 'account.updated' | 'page.removed';
+export type WebhookEventType = 'post.scheduled' | 'post.published' | 'post.failed' | 'post.partial' | 'post.updated' | 'post.deleted' | 'post.unpublished' | 'post.retried' | 'comment.received' | 'dm.received' | 'dm.sent' | 'dm.referral' | 'dm.postback' | 'dm.deleted' | 'dm.status.sent' | 'dm.status.delivered' | 'dm.status.read' | 'dm.status.failed' | 'review.received' | 'review.updated' | 'mention.received' | 'account.connected' | 'account.disconnected' | 'account.updated' | 'page.removed' | 'ads.lead.created' | 'ads.review_status.changed';
 
 export type WebhookStats = {
     last_24h: DeliveryStatBucket;
@@ -4491,6 +4983,8 @@ export type YouTubeChannelSummaryResponse = {
     view_count: number;
 };
 
+export type AdAudienceMembersRequest2 = AdAudienceMembersRequest;
+
 export type ListAccountsData = {
     body?: never;
     path?: never;
@@ -4710,6 +5204,2162 @@ export type UpdateAccountPermissionsResponses = {
 };
 
 export type UpdateAccountPermissionsResponse = UpdateAccountPermissionsResponses[keyof UpdateAccountPermissionsResponses];
+
+export type GetAdAccountData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/account';
+};
+
+export type GetAdAccountErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type GetAdAccountError = GetAdAccountErrors[keyof GetAdAccountErrors];
+
+export type GetAdAccountResponses = {
+    /**
+     * OK
+     */
+    200: AdAccount;
+};
+
+export type GetAdAccountResponse = GetAdAccountResponses[keyof GetAdAccountResponses];
+
+export type ListAdSetsData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query?: {
+        /**
+         * Only ad sets of this campaign
+         */
+        campaign_id?: string;
+        /**
+         * Page size, 1 to 100, default 20
+         */
+        limit?: number;
+        /**
+         * next_cursor from the previous page
+         */
+        cursor?: string;
+    };
+    url: '/accounts/{account_id}/ads/ad-sets';
+};
+
+export type ListAdSetsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type ListAdSetsError = ListAdSetsErrors[keyof ListAdSetsErrors];
+
+export type ListAdSetsResponses = {
+    /**
+     * OK
+     */
+    200: AdSetsResponse;
+};
+
+export type ListAdSetsResponse = ListAdSetsResponses[keyof ListAdSetsResponses];
+
+export type CreateAdSetData = {
+    /**
+     * Ad set; campaign_id and name are required
+     */
+    body: AdSetInput;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/ad-sets';
+};
+
+export type CreateAdSetErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type CreateAdSetError = CreateAdSetErrors[keyof CreateAdSetErrors];
+
+export type CreateAdSetResponses = {
+    /**
+     * Created
+     */
+    201: AdSet;
+};
+
+export type CreateAdSetResponse = CreateAdSetResponses[keyof CreateAdSetResponses];
+
+export type DeleteAdSetData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+        /**
+         * Ad set ID
+         */
+        ad_set_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/ad-sets/{ad_set_id}';
+};
+
+export type DeleteAdSetErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type DeleteAdSetError = DeleteAdSetErrors[keyof DeleteAdSetErrors];
+
+export type DeleteAdSetResponses = {
+    /**
+     * Ad set deleted
+     */
+    204: void;
+};
+
+export type DeleteAdSetResponse = DeleteAdSetResponses[keyof DeleteAdSetResponses];
+
+export type GetAdSetData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+        /**
+         * Ad set ID
+         */
+        ad_set_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/ad-sets/{ad_set_id}';
+};
+
+export type GetAdSetErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type GetAdSetError = GetAdSetErrors[keyof GetAdSetErrors];
+
+export type GetAdSetResponses = {
+    /**
+     * OK
+     */
+    200: AdSet;
+};
+
+export type GetAdSetResponse = GetAdSetResponses[keyof GetAdSetResponses];
+
+export type UpdateAdSetData = {
+    /**
+     * Fields to change
+     */
+    body: AdSetInput;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+        /**
+         * Ad set ID
+         */
+        ad_set_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/ad-sets/{ad_set_id}';
+};
+
+export type UpdateAdSetErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type UpdateAdSetError = UpdateAdSetErrors[keyof UpdateAdSetErrors];
+
+export type UpdateAdSetResponses = {
+    /**
+     * OK
+     */
+    200: AdSet;
+};
+
+export type UpdateAdSetResponse = UpdateAdSetResponses[keyof UpdateAdSetResponses];
+
+export type ListAdsData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query?: {
+        /**
+         * Only ads of this campaign
+         */
+        campaign_id?: string;
+        /**
+         * Only ads of this ad set
+         */
+        ad_set_id?: string;
+        /**
+         * Page size, 1 to 100, default 20
+         */
+        limit?: number;
+        /**
+         * next_cursor from the previous page
+         */
+        cursor?: string;
+    };
+    url: '/accounts/{account_id}/ads/ads';
+};
+
+export type ListAdsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type ListAdsError = ListAdsErrors[keyof ListAdsErrors];
+
+export type ListAdsResponses = {
+    /**
+     * OK
+     */
+    200: AdsResponse;
+};
+
+export type ListAdsResponse = ListAdsResponses[keyof ListAdsResponses];
+
+export type CreateAdData = {
+    /**
+     * Ad; ad_set_id, name and creative_id or creative are required
+     */
+    body: AdInput;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/ads';
+};
+
+export type CreateAdErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type CreateAdError = CreateAdErrors[keyof CreateAdErrors];
+
+export type CreateAdResponses = {
+    /**
+     * Created
+     */
+    201: Ad;
+};
+
+export type CreateAdResponse = CreateAdResponses[keyof CreateAdResponses];
+
+export type DeleteAdData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+        /**
+         * Ad ID
+         */
+        ad_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/ads/{ad_id}';
+};
+
+export type DeleteAdErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type DeleteAdError = DeleteAdErrors[keyof DeleteAdErrors];
+
+export type DeleteAdResponses = {
+    /**
+     * Ad deleted
+     */
+    204: void;
+};
+
+export type DeleteAdResponse = DeleteAdResponses[keyof DeleteAdResponses];
+
+export type GetAdData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+        /**
+         * Ad ID
+         */
+        ad_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/ads/{ad_id}';
+};
+
+export type GetAdErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type GetAdError = GetAdErrors[keyof GetAdErrors];
+
+export type GetAdResponses = {
+    /**
+     * OK
+     */
+    200: Ad;
+};
+
+export type GetAdResponse = GetAdResponses[keyof GetAdResponses];
+
+export type UpdateAdData = {
+    /**
+     * Fields to change
+     */
+    body: AdInput;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+        /**
+         * Ad ID
+         */
+        ad_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/ads/{ad_id}';
+};
+
+export type UpdateAdErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type UpdateAdError = UpdateAdErrors[keyof UpdateAdErrors];
+
+export type UpdateAdResponses = {
+    /**
+     * OK
+     */
+    200: Ad;
+};
+
+export type UpdateAdResponse = UpdateAdResponses[keyof UpdateAdResponses];
+
+export type ListAdAudiencesData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query?: {
+        /**
+         * Page size, 1 to 100, default 20
+         */
+        limit?: number;
+        /**
+         * next_cursor from the previous page
+         */
+        cursor?: string;
+    };
+    url: '/accounts/{account_id}/ads/audiences';
+};
+
+export type ListAdAudiencesErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type ListAdAudiencesError = ListAdAudiencesErrors[keyof ListAdAudiencesErrors];
+
+export type ListAdAudiencesResponses = {
+    /**
+     * OK
+     */
+    200: AdAudiencesResponse;
+};
+
+export type ListAdAudiencesResponse = ListAdAudiencesResponses[keyof ListAdAudiencesResponses];
+
+export type CreateAdAudienceData = {
+    /**
+     * Audience; name and type are required
+     */
+    body: AdAudienceInput;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/audiences';
+};
+
+export type CreateAdAudienceErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type CreateAdAudienceError = CreateAdAudienceErrors[keyof CreateAdAudienceErrors];
+
+export type CreateAdAudienceResponses = {
+    /**
+     * Created
+     */
+    201: AdAudience;
+};
+
+export type CreateAdAudienceResponse = CreateAdAudienceResponses[keyof CreateAdAudienceResponses];
+
+export type DeleteAdAudienceData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+        /**
+         * Audience ID
+         */
+        audience_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/audiences/{audience_id}';
+};
+
+export type DeleteAdAudienceErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type DeleteAdAudienceError = DeleteAdAudienceErrors[keyof DeleteAdAudienceErrors];
+
+export type DeleteAdAudienceResponses = {
+    /**
+     * Audience deleted
+     */
+    204: void;
+};
+
+export type DeleteAdAudienceResponse = DeleteAdAudienceResponses[keyof DeleteAdAudienceResponses];
+
+export type GetAdAudienceData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+        /**
+         * Audience ID
+         */
+        audience_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/audiences/{audience_id}';
+};
+
+export type GetAdAudienceErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type GetAdAudienceError = GetAdAudienceErrors[keyof GetAdAudienceErrors];
+
+export type GetAdAudienceResponses = {
+    /**
+     * OK
+     */
+    200: AdAudience;
+};
+
+export type GetAdAudienceResponse = GetAdAudienceResponses[keyof GetAdAudienceResponses];
+
+export type UpdateAdAudienceData = {
+    /**
+     * Fields to change
+     */
+    body: AdAudienceInput;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+        /**
+         * Audience ID
+         */
+        audience_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/audiences/{audience_id}';
+};
+
+export type UpdateAdAudienceErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type UpdateAdAudienceError = UpdateAdAudienceErrors[keyof UpdateAdAudienceErrors];
+
+export type UpdateAdAudienceResponses = {
+    /**
+     * OK
+     */
+    200: AdAudience;
+};
+
+export type UpdateAdAudienceResponse = UpdateAdAudienceResponses[keyof UpdateAdAudienceResponses];
+
+export type AddAdAudienceMembersData = {
+    /**
+     * Members
+     */
+    body: AdAudienceMembersRequest2;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+        /**
+         * Audience ID
+         */
+        audience_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/audiences/{audience_id}/members';
+};
+
+export type AddAdAudienceMembersErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type AddAdAudienceMembersError = AddAdAudienceMembersErrors[keyof AddAdAudienceMembersErrors];
+
+export type AddAdAudienceMembersResponses = {
+    /**
+     * OK
+     */
+    200: AdAudienceMembersResult;
+};
+
+export type AddAdAudienceMembersResponse = AddAdAudienceMembersResponses[keyof AddAdAudienceMembersResponses];
+
+export type RemoveAdAudienceMembersData = {
+    /**
+     * Members
+     */
+    body: AdAudienceMembersRequest2;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+        /**
+         * Audience ID
+         */
+        audience_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/audiences/{audience_id}/members/remove';
+};
+
+export type RemoveAdAudienceMembersErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type RemoveAdAudienceMembersError = RemoveAdAudienceMembersErrors[keyof RemoveAdAudienceMembersErrors];
+
+export type RemoveAdAudienceMembersResponses = {
+    /**
+     * OK
+     */
+    200: AdAudienceMembersResult;
+};
+
+export type RemoveAdAudienceMembersResponse = RemoveAdAudienceMembersResponses[keyof RemoveAdAudienceMembersResponses];
+
+export type BoostPostData = {
+    /**
+     * Boost
+     */
+    body: AdBoostRequest;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/boosts';
+};
+
+export type BoostPostErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type BoostPostError = BoostPostErrors[keyof BoostPostErrors];
+
+export type BoostPostResponses = {
+    /**
+     * Created
+     */
+    201: AdBoostResult;
+};
+
+export type BoostPostResponse = BoostPostResponses[keyof BoostPostResponses];
+
+export type ListAdCampaignsData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query?: {
+        /**
+         * Page size, 1 to 100, default 20
+         */
+        limit?: number;
+        /**
+         * next_cursor from the previous page
+         */
+        cursor?: string;
+    };
+    url: '/accounts/{account_id}/ads/campaigns';
+};
+
+export type ListAdCampaignsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type ListAdCampaignsError = ListAdCampaignsErrors[keyof ListAdCampaignsErrors];
+
+export type ListAdCampaignsResponses = {
+    /**
+     * OK
+     */
+    200: AdCampaignsResponse;
+};
+
+export type ListAdCampaignsResponse = ListAdCampaignsResponses[keyof ListAdCampaignsResponses];
+
+export type CreateAdCampaignData = {
+    /**
+     * Campaign
+     */
+    body: AdCampaignInput;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/campaigns';
+};
+
+export type CreateAdCampaignErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type CreateAdCampaignError = CreateAdCampaignErrors[keyof CreateAdCampaignErrors];
+
+export type CreateAdCampaignResponses = {
+    /**
+     * Created
+     */
+    201: AdCampaign;
+};
+
+export type CreateAdCampaignResponse = CreateAdCampaignResponses[keyof CreateAdCampaignResponses];
+
+export type DeleteAdCampaignData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+        /**
+         * Campaign ID
+         */
+        campaign_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/campaigns/{campaign_id}';
+};
+
+export type DeleteAdCampaignErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type DeleteAdCampaignError = DeleteAdCampaignErrors[keyof DeleteAdCampaignErrors];
+
+export type DeleteAdCampaignResponses = {
+    /**
+     * Campaign deleted
+     */
+    204: void;
+};
+
+export type DeleteAdCampaignResponse = DeleteAdCampaignResponses[keyof DeleteAdCampaignResponses];
+
+export type GetAdCampaignData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+        /**
+         * Campaign ID
+         */
+        campaign_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/campaigns/{campaign_id}';
+};
+
+export type GetAdCampaignErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type GetAdCampaignError = GetAdCampaignErrors[keyof GetAdCampaignErrors];
+
+export type GetAdCampaignResponses = {
+    /**
+     * OK
+     */
+    200: AdCampaign;
+};
+
+export type GetAdCampaignResponse = GetAdCampaignResponses[keyof GetAdCampaignResponses];
+
+export type UpdateAdCampaignData = {
+    /**
+     * Fields to change
+     */
+    body: AdCampaignInput;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+        /**
+         * Campaign ID
+         */
+        campaign_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/campaigns/{campaign_id}';
+};
+
+export type UpdateAdCampaignErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type UpdateAdCampaignError = UpdateAdCampaignErrors[keyof UpdateAdCampaignErrors];
+
+export type UpdateAdCampaignResponses = {
+    /**
+     * OK
+     */
+    200: AdCampaign;
+};
+
+export type UpdateAdCampaignResponse = UpdateAdCampaignResponses[keyof UpdateAdCampaignResponses];
+
+export type SendAdConversionsData = {
+    /**
+     * Conversions
+     */
+    body: AdConversionBatch;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/conversions';
+};
+
+export type SendAdConversionsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type SendAdConversionsError = SendAdConversionsErrors[keyof SendAdConversionsErrors];
+
+export type SendAdConversionsResponses = {
+    /**
+     * OK
+     */
+    200: AdConversionResult;
+};
+
+export type SendAdConversionsResponse = SendAdConversionsResponses[keyof SendAdConversionsResponses];
+
+export type ListAdCreativesData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query?: {
+        /**
+         * Page size, 1 to 100, default 20
+         */
+        limit?: number;
+        /**
+         * next_cursor from the previous page
+         */
+        cursor?: string;
+    };
+    url: '/accounts/{account_id}/ads/creatives';
+};
+
+export type ListAdCreativesErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type ListAdCreativesError = ListAdCreativesErrors[keyof ListAdCreativesErrors];
+
+export type ListAdCreativesResponses = {
+    /**
+     * OK
+     */
+    200: AdCreativesResponse;
+};
+
+export type ListAdCreativesResponse = ListAdCreativesResponses[keyof ListAdCreativesResponses];
+
+export type CreateAdCreativeData = {
+    /**
+     * Creative
+     */
+    body: AdCreativeInput;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/creatives';
+};
+
+export type CreateAdCreativeErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type CreateAdCreativeError = CreateAdCreativeErrors[keyof CreateAdCreativeErrors];
+
+export type CreateAdCreativeResponses = {
+    /**
+     * Created
+     */
+    201: AdCreative;
+};
+
+export type CreateAdCreativeResponse = CreateAdCreativeResponses[keyof CreateAdCreativeResponses];
+
+export type DeleteAdCreativeData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+        /**
+         * Creative ID
+         */
+        creative_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/creatives/{creative_id}';
+};
+
+export type DeleteAdCreativeErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type DeleteAdCreativeError = DeleteAdCreativeErrors[keyof DeleteAdCreativeErrors];
+
+export type DeleteAdCreativeResponses = {
+    /**
+     * Creative deleted
+     */
+    204: void;
+};
+
+export type DeleteAdCreativeResponse = DeleteAdCreativeResponses[keyof DeleteAdCreativeResponses];
+
+export type GetAdCreativeData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+        /**
+         * Creative ID
+         */
+        creative_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/creatives/{creative_id}';
+};
+
+export type GetAdCreativeErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type GetAdCreativeError = GetAdCreativeErrors[keyof GetAdCreativeErrors];
+
+export type GetAdCreativeResponses = {
+    /**
+     * OK
+     */
+    200: AdCreative;
+};
+
+export type GetAdCreativeResponse = GetAdCreativeResponses[keyof GetAdCreativeResponses];
+
+export type GetAdInsightsData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query: {
+        /**
+         * account (default), campaign, ad_set or ad
+         */
+        level?: 'account' | 'campaign' | 'ad_set' | 'ad';
+        /**
+         * Comma-separated ids at that level; all when empty
+         */
+        object_ids?: string;
+        /**
+         * First day, YYYY-MM-DD
+         */
+        since: string;
+        /**
+         * Last day, YYYY-MM-DD
+         */
+        until: string;
+        /**
+         * day, or total (default) for one row per object
+         */
+        granularity?: 'day' | 'total';
+        /**
+         * Comma-separated metric names; the standard set when empty
+         */
+        metrics?: string;
+        /**
+         * Comma-separated breakdown names, such as age or country
+         */
+        breakdowns?: string;
+    };
+    url: '/accounts/{account_id}/ads/insights';
+};
+
+export type GetAdInsightsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type GetAdInsightsError = GetAdInsightsErrors[keyof GetAdInsightsErrors];
+
+export type GetAdInsightsResponses = {
+    /**
+     * OK
+     */
+    200: AdInsightsResponse;
+};
+
+export type GetAdInsightsResponse = GetAdInsightsResponses[keyof GetAdInsightsResponses];
+
+export type ListAdLeadFormsData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query?: {
+        /**
+         * Page size, 1 to 100, default 20
+         */
+        limit?: number;
+        /**
+         * next_cursor from the previous page
+         */
+        cursor?: string;
+    };
+    url: '/accounts/{account_id}/ads/lead-forms';
+};
+
+export type ListAdLeadFormsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type ListAdLeadFormsError = ListAdLeadFormsErrors[keyof ListAdLeadFormsErrors];
+
+export type ListAdLeadFormsResponses = {
+    /**
+     * OK
+     */
+    200: AdLeadFormsResponse;
+};
+
+export type ListAdLeadFormsResponse = ListAdLeadFormsResponses[keyof ListAdLeadFormsResponses];
+
+export type GetAdLeadFormData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+        /**
+         * Lead form ID
+         */
+        form_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/lead-forms/{form_id}';
+};
+
+export type GetAdLeadFormErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type GetAdLeadFormError = GetAdLeadFormErrors[keyof GetAdLeadFormErrors];
+
+export type GetAdLeadFormResponses = {
+    /**
+     * OK
+     */
+    200: AdLeadForm;
+};
+
+export type GetAdLeadFormResponse = GetAdLeadFormResponses[keyof GetAdLeadFormResponses];
+
+export type GetAdLeadWebhookData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/lead-webhook';
+};
+
+export type GetAdLeadWebhookErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type GetAdLeadWebhookError = GetAdLeadWebhookErrors[keyof GetAdLeadWebhookErrors];
+
+export type GetAdLeadWebhookResponses = {
+    /**
+     * OK
+     */
+    200: AdLeadWebhook;
+};
+
+export type GetAdLeadWebhookResponse = GetAdLeadWebhookResponses[keyof GetAdLeadWebhookResponses];
+
+export type ListAdLeadsData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query?: {
+        /**
+         * Only leads of this form
+         */
+        form_id?: string;
+        /**
+         * Only leads created at or after this RFC 3339 time
+         */
+        since?: string;
+        /**
+         * Page size, 1 to 100, default 20
+         */
+        limit?: number;
+        /**
+         * next_cursor from the previous page
+         */
+        cursor?: string;
+    };
+    url: '/accounts/{account_id}/ads/leads';
+};
+
+export type ListAdLeadsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type ListAdLeadsError = ListAdLeadsErrors[keyof ListAdLeadsErrors];
+
+export type ListAdLeadsResponses = {
+    /**
+     * OK
+     */
+    200: AdLeadsResponse;
+};
+
+export type ListAdLeadsResponse = ListAdLeadsResponses[keyof ListAdLeadsResponses];
+
+export type GetAdLeadData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+        /**
+         * Lead ID
+         */
+        lead_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/leads/{lead_id}';
+};
+
+export type GetAdLeadErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type GetAdLeadError = GetAdLeadErrors[keyof GetAdLeadErrors];
+
+export type GetAdLeadResponses = {
+    /**
+     * OK
+     */
+    200: AdLead;
+};
+
+export type GetAdLeadResponse = GetAdLeadResponses[keyof GetAdLeadResponses];
+
+export type UploadAdMediaData = {
+    body: {
+        /**
+         * image or video
+         */
+        type: string;
+        /**
+         * Public https URL of the file; send url or file
+         */
+        url?: string;
+        /**
+         * The file; send url or file
+         */
+        file?: Blob | File;
+        /**
+         * Platform-only settings, as a JSON object
+         */
+        options?: string;
+    };
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/media';
+};
+
+export type UploadAdMediaErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type UploadAdMediaError = UploadAdMediaErrors[keyof UploadAdMediaErrors];
+
+export type UploadAdMediaResponses = {
+    /**
+     * Created
+     */
+    201: AdMedia;
+};
+
+export type UploadAdMediaResponse = UploadAdMediaResponses[keyof UploadAdMediaResponses];
+
+export type RunAdsQueryData = {
+    /**
+     * Query
+     */
+    body: AdQueryInput;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/query';
+};
+
+export type RunAdsQueryErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type RunAdsQueryError = RunAdsQueryErrors[keyof RunAdsQueryErrors];
+
+export type RunAdsQueryResponses = {
+    /**
+     * OK
+     */
+    200: AdQueryResult;
+};
+
+export type RunAdsQueryResponse = RunAdsQueryResponses[keyof RunAdsQueryResponses];
+
+export type SearchAdTargetingData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query: {
+        /**
+         * What to search
+         */
+        type: 'interest' | 'location' | 'behavior' | 'demographic' | 'keyword' | 'topic';
+        /**
+         * Search text
+         */
+        q?: string;
+        /**
+         * Most results, 1 to 100, default 25
+         */
+        limit?: number;
+    };
+    url: '/accounts/{account_id}/ads/targeting/search';
+};
+
+export type SearchAdTargetingErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type SearchAdTargetingError = SearchAdTargetingErrors[keyof SearchAdTargetingErrors];
+
+export type SearchAdTargetingResponses = {
+    /**
+     * OK
+     */
+    200: AdTargetingSearchResponse;
+};
+
+export type SearchAdTargetingResponse = SearchAdTargetingResponses[keyof SearchAdTargetingResponses];
 
 export type GetAccountAnalyticsData = {
     body?: never;
