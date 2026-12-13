@@ -52,6 +52,10 @@ export type Account = {
      */
     platform: Platform;
     /**
+     * PostSeriesEnabled is present on X accounts only: whether the account's posts get daily analytics history. Off by default. X bills these post reads to your own X app, so turn it on with PATCH /v1/accounts/{account_id} only if you accept that cost.
+     */
+    post_series_enabled?: boolean;
+    /**
      * [optional] Profile picture URL
      */
     profile_picture_url?: string;
@@ -67,6 +71,29 @@ export type Account = {
      * [always] May equal Name on platforms without a distinct handle
      */
     username: string;
+};
+
+export type AccountBestTimes = {
+    account_id: string;
+    /**
+     * Cells lists the hours in which something was published, by weekday then hour. An hour that is not listed had no post.
+     */
+    cells: Array<OverviewBestTimeCell>;
+    /**
+     * Coverage says how much the grid rests on: subjects_counted is 1 when the account published in the range, and days are counted when something was published on them.
+     */
+    coverage: AnalyticsCoverage;
+    from: string;
+    /**
+     * MinPosts is how many posts a grid needs. Below it, cells is empty.
+     */
+    min_posts: number;
+    /**
+     * PostsConsidered is how many posts the grid is based on.
+     */
+    posts_considered: number;
+    to: string;
+    tz: string;
 };
 
 export type AccountPage = {
@@ -156,6 +183,29 @@ export type ActionOutcomeStatus = 'sent' | 'failed';
 
 export type ActionType = 'hide_comment' | 'reply_comment' | 'private_reply' | 'send_dm';
 
+export type AnalyticsCoverage = {
+    /**
+     * DaysCounted is how many of those days have at least one point.
+     */
+    days_counted: number;
+    /**
+     * DaysTotal is how many days the range spans.
+     */
+    days_total: number;
+    /**
+     * HistoryCutBefore is present when your plan's analytics history depth moved the start of the range: it is the first day served, and from is set to it. Days before it are not included. A higher plan serves a longer history.
+     */
+    history_cut_before?: string;
+    /**
+     * SubjectsCounted is how many of them have at least one point in the range.
+     */
+    subjects_counted: number;
+    /**
+     * SubjectsTotal is how many accounts, pages or post targets the response covers.
+     */
+    subjects_total: number;
+};
+
 export type AnalyticsOverview = {
     /**
      * AccountsExcluded is how many accounts in scope were left out because
@@ -168,10 +218,17 @@ export type AnalyticsOverview = {
      * history routes.
      */
     activity: Array<MetricSeries>;
+    /**
+     * BestTimes is the weekday by hour grid of the posts in range. It is empty when the range holds fewer than 10 posts.
+     */
     best_times: OverviewBestTimes;
     by_day: Array<OverviewDay>;
     by_format: Array<OverviewFormat>;
     by_platform: Array<OverviewPlatform>;
+    /**
+     * Coverage says how many accounts and days the posts figures cover: subjects are the accounts in scope, counted when they published in the range, and days are counted when something was published on them.
+     */
+    coverage: AnalyticsCoverage;
     from: string;
     /**
      * MetricsSyncedAt is the most recent counter refresh among the posts in
@@ -212,20 +269,21 @@ export type AnalyticsPoint = {
      */
     days_spanned?: number;
     /**
-     * SubjectsCounted is how many Subjects contributed to this point's summed
-     * value. Always at least 1. Read it before charting: a day on which not
-     * every Subject reported sums lower, and without the count that reads as a
-     * decline instead of a gap.
+     * Dimension is the breakdown value this point counts, such as a country code, an age range or a reaction type. Present on breakdown metrics only. A breakdown whose values add up to a whole (partition true) also has, each day, one point without a dimension: the total across its values.
+     */
+    dimension?: string;
+    /**
+     * SubjectsCounted is how many accounts, pages or post targets this point's value sums. Always at least 1. Read it before charting: a day some of them have no figure for sums lower, and without the count that reads as a decline instead of a gap.
      */
     subjects_counted: number;
     /**
-     * Value is the figure for that day, verbatim from the platform for a
-     * reported point.
+     * Value is the figure for that day, a whole number. Percentages and ratios are in hundredths of a percent: 7554 is 75.54%.
      */
     value: number;
 };
 
 export type AnalyticsResponse = {
+    coverage: AnalyticsCoverage;
     /**
      * From and To are the resolved range, echoed so a caller that named neither
      * knows what it got.
@@ -315,6 +373,10 @@ export type AutomationListResponse = {
 export type AutomationStatus = 'active' | 'paused';
 
 export type AutomationTrigger = 'comment' | 'dm';
+
+export type BestTimesResponseWrapper = {
+    data: AccountBestTimes;
+};
 
 export type BrandListItem = {
     accounts_count: number;
@@ -471,6 +533,10 @@ export type ConnectRequest = {
      */
     redirect_uri?: string;
     /**
+     * Set to true to have the platform ask the person which account to connect, instead of continuing with the account already signed in on their browser. Applied on platforms that offer an account choice at login. The other platforms accept the field and show their usual login screen.
+     */
+    select_account?: boolean;
+    /**
      * CustomerState is an opaque value echoed back to the customer's redirect URI. Max 512 chars.
      */
     state?: string;
@@ -552,6 +618,10 @@ export type CreateInviteRequest = {
      */
     permissions?: Array<string>;
     platform: Platform;
+    /**
+     * Set to true to have the platform ask the person which account to connect, instead of continuing with the account already signed in on their browser. Applied on platforms that offer an account choice at login. The other platforms accept the field and show their usual login screen. The invite link applies it to the login it opens.
+     */
+    select_account?: boolean;
 };
 
 export type CreateKeyRequest = {
@@ -1881,6 +1951,10 @@ export type InviteListItem = {
      */
     permissions: Array<string> | null;
     platform: Platform;
+    /**
+     * Whether the login the invite link opens asks the person which account to connect, as chosen when the invite was created.
+     */
+    select_account: boolean;
     token: string;
     url: string;
 };
@@ -1898,6 +1972,10 @@ export type InviteResponse = {
      */
     permissions: Array<string> | null;
     platform: Platform;
+    /**
+     * Whether the login the invite link opens asks the person which account to connect, as chosen when the invite was created.
+     */
+    select_account: boolean;
     token: string;
     url: string;
 };
@@ -2154,12 +2232,15 @@ export type MetricSeries = {
      */
     metric: string;
     /**
-     * Points are ordered oldest first.
+     * Partition is present on breakdown metrics only. true means the values split one whole without overlap, so they add up and each day carries a total point. false means a value may count the same people as another (or values are shares), so never add them up.
+     */
+    partition?: boolean;
+    /**
+     * Points are ordered oldest first, and on a breakdown grouped by dimension.
      */
     points: Array<AnalyticsPoint>;
     /**
-     * Source is reported, sampled, owned, or mixed when a rollup combines more
-     * than one.
+     * Source is reported (the platform's own figure for that day), sampled (the total as it stood that day), owned (counted by SocialAPI), or mixed when the sum combines more than one.
      */
     source: string;
 };
@@ -2300,8 +2381,7 @@ export type OkResponse = {
 
 export type OverviewBestTimeCell = {
     /**
-     * AvgEngagements is the mean engagements of the posts published in this
-     * hour. It describes your past posts, not when your audience is online.
+     * AvgEngagements is the slot's score: the mean engagements (likes + comments + shares + saves) of the posts published in this hour. It describes your past posts, not when your audience is online.
      */
     avg_engagements: number;
     /**
@@ -2316,7 +2396,17 @@ export type OverviewBestTimeCell = {
 };
 
 export type OverviewBestTimes = {
+    /**
+     * Cells lists the hours in which something was published, by weekday then hour. An hour that is not listed had no post.
+     */
     cells: Array<OverviewBestTimeCell>;
+    /**
+     * MinPosts is how many posts a grid needs. Below it, cells is empty.
+     */
+    min_posts: number;
+    /**
+     * PostsConsidered is how many posts the grid is based on.
+     */
     posts_considered: number;
 };
 
@@ -3548,9 +3638,13 @@ export type UnpublishRequest = {
 
 export type UpdateAccountPermissionsRequest = {
     /**
-     * Permissions replaces the account's permissions and is required. Send null to give the account every permission, including ones added later. An empty list is rejected. Removing a permission immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers; posts published through SocialAPI are kept. Valid values: posts.read, posts.write, comments.read, comments.write, messages.read, messages.write, reviews.read, reviews.write, analytics.read.
+     * Permissions replaces the account's permissions. Required unless post_series_enabled is sent. Send null to give the account every permission, including ones added later. An empty list is rejected. Removing a permission immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers; posts published through SocialAPI are kept. Valid values: posts.read, posts.write, comments.read, comments.write, messages.read, messages.write, reviews.read, reviews.write, analytics.read.
      */
-    permissions: Array<string> | null;
+    permissions?: Array<string> | null;
+    /**
+     * PostSeriesEnabled turns daily post analytics history on or off for an X account. Off by default. X bills these post reads to your own X app. X accounts only.
+     */
+    post_series_enabled?: boolean;
 };
 
 export type UpdateAutomationParams = {
@@ -4574,7 +4668,7 @@ export type DisconnectAccountResponse = DisconnectAccountResponses[keyof Disconn
 
 export type UpdateAccountPermissionsData = {
     /**
-     * New permissions
+     * New permissions, post_series_enabled, or both
      */
     body: UpdateAccountPermissionsRequest;
     path: {
@@ -4589,7 +4683,7 @@ export type UpdateAccountPermissionsData = {
 
 export type UpdateAccountPermissionsErrors = {
     /**
-     * Invalid body, missing permissions field, empty list, or unknown permission (validation.body_invalid, validation.field_required, validation.permissions_empty, validation.permission_unknown)
+     * Invalid body, neither permissions nor post_series_enabled sent, empty list, unknown permission, or post_series_enabled on a non-X account (validation.body_invalid, validation.field_required, validation.permissions_empty, validation.permission_unknown, validation.post_series_unsupported)
      */
     400: ErrorResponse;
     /**
@@ -4635,9 +4729,17 @@ export type GetAccountAnalyticsData = {
          */
         to?: string;
         /**
-         * Comma-separated metric names. Defaults to every stored metric.
+         * Comma-separated metric names. Defaults to every metric with data.
          */
         metrics?: string;
+        /**
+         * One metric name; repeat it for several. Combines with metrics.
+         */
+        metric?: Array<string>;
+        /**
+         * Only this breakdown value, such as FR for an audience country. Plain series are left out when it is set.
+         */
+        dimension?: string;
         /**
          * Narrow to one page of a multi-page account
          */
@@ -4656,6 +4758,10 @@ export type GetAccountAnalyticsErrors = {
      */
     401: ErrorResponse;
     /**
+     * The key lacks the accounts:read scope, or the account lacks the analytics.read permission
+     */
+    403: ErrorResponse;
+    /**
      * Account not found
      */
     404: ErrorResponse;
@@ -4671,6 +4777,53 @@ export type GetAccountAnalyticsResponses = {
 };
 
 export type GetAccountAnalyticsResponse = GetAccountAnalyticsResponses[keyof GetAccountAnalyticsResponses];
+
+export type GetAccountBestTimesData = {
+    body?: never;
+    path: {
+        /**
+         * Connected account ID
+         */
+        account_id: string;
+    };
+    query?: {
+        /**
+         * IANA time zone that weekdays and hours are cut in. Defaults to UTC.
+         */
+        tz?: string;
+    };
+    url: '/accounts/{account_id}/analytics/best-times';
+};
+
+export type GetAccountBestTimesErrors = {
+    /**
+     * Unknown tz
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * The key lacks the posts:read scope, or the account lacks the analytics.read permission
+     */
+    403: ErrorResponse;
+    /**
+     * Account not found
+     */
+    404: ErrorResponse;
+};
+
+export type GetAccountBestTimesError = GetAccountBestTimesErrors[keyof GetAccountBestTimesErrors];
+
+export type GetAccountBestTimesResponses = {
+    /**
+     * OK
+     */
+    200: BestTimesResponseWrapper;
+};
+
+export type GetAccountBestTimesResponse = GetAccountBestTimesResponses[keyof GetAccountBestTimesResponses];
 
 export type ListPinterestBoardsData = {
     body?: never;
@@ -5716,9 +5869,17 @@ export type GetBrandAnalyticsData = {
          */
         to?: string;
         /**
-         * Comma-separated metric names. Defaults to every stored metric.
+         * Comma-separated metric names. Defaults to every metric with data.
          */
         metrics?: string;
+        /**
+         * One metric name; repeat it for several. Combines with metrics.
+         */
+        metric?: Array<string>;
+        /**
+         * Only this breakdown value, such as FR for an audience country. Plain series are left out when it is set.
+         */
+        dimension?: string;
     };
     url: '/brands/{brand_id}/analytics';
 };
@@ -10918,9 +11079,17 @@ export type GetPostAnalyticsData = {
          */
         to?: string;
         /**
-         * Comma-separated metric names. Defaults to every stored metric.
+         * Comma-separated metric names. Defaults to every metric with data.
          */
         metrics?: string;
+        /**
+         * One metric name; repeat it for several. Combines with metrics.
+         */
+        metric?: Array<string>;
+        /**
+         * Only this breakdown value, such as FR for an audience country. Plain series are left out when it is set.
+         */
+        dimension?: string;
     };
     url: '/posts/{post_id}/analytics';
 };
@@ -10934,6 +11103,10 @@ export type GetPostAnalyticsErrors = {
      * Invalid or missing API key
      */
     401: ErrorResponse;
+    /**
+     * The key lacks the posts:read scope, or none of the post's accounts has the analytics.read permission
+     */
+    403: ErrorResponse;
     /**
      * Post not found
      */
