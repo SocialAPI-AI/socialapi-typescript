@@ -7761,10 +7761,6 @@ export type GetAccountLimitsErrors = {
      * Account not found
      */
     404: ErrorResponse;
-    /**
-     * Platform does not expose usage limits
-     */
-    501: ErrorResponse;
 };
 
 export type GetAccountLimitsError = GetAccountLimitsErrors[keyof GetAccountLimitsErrors];
@@ -12297,11 +12293,11 @@ export type GetThreadsInsightsData = {
          */
         breakdown?: string;
         /**
-         * Unix timestamp lower bound, must be >= 1712991600
+         * Unix timestamp lower bound, not more than 2 years ago
          */
         since?: number;
         /**
-         * Unix timestamp upper bound, must be >= 1712991600
+         * Unix timestamp upper bound, not more than 2 years ago
          */
         until?: number;
     };
