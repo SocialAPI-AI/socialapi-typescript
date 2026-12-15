@@ -3216,7 +3216,7 @@ export type Post = {
      */
     timestamp: string;
     /**
-     * [platform: youtube, tiktok] Zero on other platforms
+     * [platform: youtube, tiktok, twitter] Zero on other platforms. On X this is the post's impressions
      */
     view_count: number;
 };
