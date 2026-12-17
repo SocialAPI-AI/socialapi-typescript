@@ -48,6 +48,10 @@ export type Account = {
      */
     page_name?: string;
     /**
+     * The effective permissions that work but give only part of their data, because the person who connected the account did not grant everything on the platform's consent screen. Uses the same names as permissions. An empty list when nothing is missing. To get the rest, reconnect the account and accept everything on that screen.
+     */
+    partial_permissions: Array<string>;
+    /**
      * [always] The permissions requested for this account: one or more of posts.read, posts.write, comments.read, comments.write, messages.read, messages.write, reviews.read, reviews.write, analytics.read. null means every permission, including ones added later
      */
     permissions: Array<string> | null;
@@ -7840,11 +7844,20 @@ export type GetAccountLimitsData = {
          */
         account_id: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * Page or board the posts_* keys describe, the id from GET /accounts/{account_id}/pages. Defaults to the account's default Page.
+         */
+        page_id?: string;
+    };
     url: '/accounts/{account_id}/limits';
 };
 
 export type GetAccountLimitsErrors = {
+    /**
+     * page_id names no Page or board of this account (account.page_not_found)
+     */
+    400: ErrorResponse;
     /**
      * Invalid or missing API key
      */
@@ -7863,7 +7876,7 @@ export type GetAccountLimitsError = GetAccountLimitsErrors[keyof GetAccountLimit
 
 export type GetAccountLimitsResponses = {
     /**
-     * Platform quota map (keys are platform-specific)
+     * Limit map
      */
     200: UsageLimitsResponse;
 };
