@@ -4138,7 +4138,7 @@ export type TextAction = {
 
 export type TextConstraints = {
     /**
-     * "chars" (default), "utf16", "bytes"
+     * "chars" (default), "utf16", "bytes", "weighted" (X: most CJK, emoji and some punctuation such as "…" count 2, a link counts 23)
      */
     counting_mode: string;
     /**
