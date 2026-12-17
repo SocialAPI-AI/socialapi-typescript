@@ -30,6 +30,10 @@ export type Account = {
      */
     login_id?: string;
     /**
+     * The result of the last request to invite a manager to this Google Business Profile. Absent when no manager was ever requested.
+     */
+    manager_invite?: ManagerInvite;
+    /**
      * [optional] Platform-specific keys for this account
      */
     metadata?: {
@@ -670,6 +674,13 @@ export type AdTargetingSearchResponse = {
 
 export type AdTargetingType = 'interest' | 'location' | 'behavior' | 'demographic' | 'keyword' | 'topic';
 
+export type AddGoogleManagerRequest = {
+    /**
+     * Email address to invite.
+     */
+    email: string;
+};
+
 export type AdsResponse = {
     data: Array<Ad>;
     pagination: PaginationInfo;
@@ -795,11 +806,19 @@ export type AssignLinkedInProfileRequest = {
 
 export type AssignLocationRequest = {
     brand_id: string;
+    /**
+     * Email address of a person to invite as a manager of the location once it is assigned. The Google login must be an owner of the location. A refused invitation does not fail the assignment: read the result in manager_invite.
+     */
+    manager_email?: string;
 };
 
 export type AssignLocationResponse = {
     account_id: string;
     brand_id: string;
+    /**
+     * The result of inviting manager_email. Absent when no manager was requested.
+     */
+    manager_invite?: ManagerInvite;
     platform_account_id: string;
 };
 
@@ -982,6 +1001,10 @@ export type ConnectAccountResponse = {
      */
     brand_id: string;
     display_name: string;
+    /**
+     * The result of inviting the manager named in manager_email when the connection was started. Absent when no manager was requested.
+     */
+    manager_invite?: ManagerInvite;
     platform: Platform;
     username: string;
 };
@@ -1000,6 +1023,10 @@ export type ConnectRequest = {
      * BrandID optionally specifies which brand to attach the account to. If omitted, a new brand is auto-created.
      */
     brand_id?: string;
+    /**
+     * Email address of a person to invite as a manager of the Google Business Profile once it is connected. Platform google only. The Google login that connects must be an owner of the profile. A refused invitation does not fail the connection: read the result in manager_invite.
+     */
+    manager_email?: string;
     /**
      * Metadata contains platform-specific connection data. For tiktok, connection_type "creator" connects through TikTok's Content Posting API instead of the default Business API ("business"). For linkedin, connection_type "profile" or "organization" limits the connect to the member profile or to company Pages; without it, one authorization offers both, and the user picks one when there are several.
      */
@@ -1105,6 +1132,14 @@ export type CreateGoogleMediaRequest = {
 export type CreateInviteRequest = {
     brand_id: string;
     expires_in_days: number;
+    /**
+     * Email address of a person to invite as a manager of the Google Business Profile the invite connects. Platform google only. The person who opens the invite link first sees a page that names this manager, and can choose not to add them unless manager_only is true. The Google login that connects must be an owner of the profile. A refused invitation does not fail the connection, but with manager_only it connects nothing. Read the result in manager_invite.
+     */
+    manager_email?: string;
+    /**
+     * Set to true to connect the profile through the Google login of manager_email instead of the login of the person who opens the link. That person only signs in to add manager_email as a manager. The profile is connected to the brand, and account.connected is sent, once manager_email has access to it. Requires manager_email to be the email of a Google login you already connected to SocialAPI, otherwise the request fails with validation.manager_login_required. Follow the result in manager_invite of GET /v1/invites.
+     */
+    manager_only?: boolean;
     /**
      * The permissions the connected account gets, which are the only ones the invited person is asked to grant. Omit it to keep the brand's current permissions for this platform, or to give every permission if it has none. Valid values: posts.read, posts.write, comments.read, comments.write, messages.read, messages.write, reviews.read, reviews.write, analytics.read.
      */
@@ -2152,6 +2187,27 @@ export type GoogleLoginLocationsResponse = {
     login_name?: string;
 };
 
+export type GoogleManager = {
+    id: string;
+    /**
+     * The invited email address while the invitation is pending, then the
+     * person's name once they accept it.
+     */
+    name: string;
+    /**
+     * True until the person accepts the invitation.
+     */
+    pending: boolean;
+    role: GoogleManagerRole;
+};
+
+export type GoogleManagerRole = 'PRIMARY_OWNER' | 'OWNER' | 'MANAGER' | 'SITE_MANAGER';
+
+export type GoogleManagersResponse = {
+    count: number;
+    data: Array<GoogleManager>;
+};
+
 export type GoogleMediaAttribution = {
     profile_name?: string;
     profile_photo_url?: string;
@@ -2439,6 +2495,18 @@ export type InviteListItem = {
     id: string;
     is_active: boolean;
     /**
+     * The person to invite as a manager of the Google Business Profile the invite connects. Absent when none was named.
+     */
+    manager_email?: string;
+    /**
+     * The result of inviting manager_email. Absent until someone opens the link and signs in, and when they chose not to add a manager. With manager_only, accepted means the profile is connected, owner_required means an owner of the profile has to open the same link, and failed gives the reason in error_message.
+     */
+    manager_invite?: ManagerInvite;
+    /**
+     * Whether the person who opens the link only adds manager_email to their profile, which is then connected through that manager's Google login.
+     */
+    manager_only: boolean;
+    /**
      * The permissions chosen when the invite was created. null means the brand's current permissions for this platform apply when the invite is used, or every permission if it has none.
      */
     permissions: Array<string> | null;
@@ -2459,6 +2527,14 @@ export type InviteListResponse = {
 export type InviteResponse = {
     expires_at: string;
     id: string;
+    /**
+     * The person to invite as a manager of the Google Business Profile the invite connects. Absent when none was named.
+     */
+    manager_email?: string;
+    /**
+     * Whether the person who opens the link only adds manager_email to their profile, which is then connected through that manager's Google login.
+     */
+    manager_only: boolean;
     /**
      * The permissions chosen when the invite was created. null means the brand's current permissions for this platform apply when the invite is used, or every permission if it has none.
      */
@@ -2552,6 +2628,26 @@ export type LostPageAccess = {
     name: string;
     platform_page_id: string;
 };
+
+export type ManagerInvite = {
+    email: string;
+    /**
+     * Why the invitation was refused or failed, in Google's own words when it
+     * gave a reason.
+     */
+    error_message?: string;
+    /**
+     * invited: Google created the invitation. already_invited: the person already
+     * has access or a pending invitation. accepted: the invitation is accepted.
+     * owner_required: the connected Google login is not an owner of the profile.
+     * failed: the invitation could not be created for another reason or, for an
+     * invite link with manager_only, the profile could not be connected.
+     */
+    status: ManagerInviteStatus;
+    updated_at: string;
+};
+
+export type ManagerInviteStatus = 'invited' | 'already_invited' | 'accepted' | 'owner_required' | 'failed';
 
 export type Media = {
     type: string;
@@ -5031,7 +5127,7 @@ export type ConnectAccountData = {
 
 export type ConnectAccountErrors = {
     /**
-     * Missing platform, unsupported platform, or invalid permissions (validation.permissions_empty, validation.permission_unknown)
+     * Missing platform, unsupported platform, invalid permissions (validation.permissions_empty, validation.permission_unknown), or invalid manager_email (validation.field_invalid)
      */
     400: ErrorResponse;
     /**
@@ -10095,7 +10191,7 @@ export type CreateInviteData = {
 
 export type CreateInviteErrors = {
     /**
-     * Missing or invalid fields, a platform that does not take invite links (validation.field_invalid on platform), or invalid permissions (validation.permissions_empty, validation.permission_unknown)
+     * Missing or invalid fields, a platform that does not take invite links (validation.field_invalid on platform), an invalid manager_email (validation.field_invalid), manager_only without a connected Google login for manager_email (validation.manager_login_required: connect that Google login first), or invalid permissions (validation.permissions_empty, validation.permission_unknown)
      */
     400: ErrorResponse;
     /**
@@ -11234,6 +11330,151 @@ export type GetGoogleInsightsResponses = {
 
 export type GetGoogleInsightsResponse = GetGoogleInsightsResponses[keyof GetGoogleInsightsResponses];
 
+export type ListGoogleManagersData = {
+    body?: never;
+    path: {
+        /**
+         * Connected account ID
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/platforms/google/accounts/{account_id}/managers';
+};
+
+export type ListGoogleManagersErrors = {
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * The API key lacks accounts:read, or Google denied access to the profile's managers
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account
+     */
+    404: ErrorResponse;
+    /**
+     * Upstream Google API error
+     */
+    503: ErrorResponse;
+};
+
+export type ListGoogleManagersError = ListGoogleManagersErrors[keyof ListGoogleManagersErrors];
+
+export type ListGoogleManagersResponses = {
+    /**
+     * OK
+     */
+    200: GoogleManagersResponse;
+};
+
+export type ListGoogleManagersResponse = ListGoogleManagersResponses[keyof ListGoogleManagersResponses];
+
+export type AddGoogleManagerData = {
+    /**
+     * The person to invite
+     */
+    body: AddGoogleManagerRequest;
+    path: {
+        /**
+         * Connected account ID
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/platforms/google/accounts/{account_id}/managers';
+};
+
+export type AddGoogleManagerErrors = {
+    /**
+     * Missing or invalid email
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * platform.google.owner_required: the connected Google login is not an owner of the profile. Also returned when the API key lacks accounts:manage.
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account
+     */
+    404: ErrorResponse;
+    /**
+     * Upstream Google API error
+     */
+    503: ErrorResponse;
+};
+
+export type AddGoogleManagerError = AddGoogleManagerErrors[keyof AddGoogleManagerErrors];
+
+export type AddGoogleManagerResponses = {
+    /**
+     * Created
+     */
+    201: ManagerInvite;
+};
+
+export type AddGoogleManagerResponse = AddGoogleManagerResponses[keyof AddGoogleManagerResponses];
+
+export type RemoveGoogleManagerData = {
+    body?: never;
+    path: {
+        /**
+         * Connected account ID
+         */
+        account_id: string;
+        /**
+         * Manager ID from the list endpoint
+         */
+        manager_id: string;
+    };
+    query?: never;
+    url: '/platforms/google/accounts/{account_id}/managers/{manager_id}';
+};
+
+export type RemoveGoogleManagerErrors = {
+    /**
+     * Invalid manager ID
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * platform.google.owner_required: the connected Google login is not an owner of the profile. Also returned when the API key lacks accounts:manage.
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account or manager
+     */
+    404: ErrorResponse;
+    /**
+     * platform.google.owner_not_removable: the person is an owner of the profile
+     */
+    409: ErrorResponse;
+    /**
+     * Upstream Google API error
+     */
+    503: ErrorResponse;
+};
+
+export type RemoveGoogleManagerError = RemoveGoogleManagerErrors[keyof RemoveGoogleManagerErrors];
+
+export type RemoveGoogleManagerResponses = {
+    /**
+     * Removed
+     */
+    204: void;
+};
+
+export type RemoveGoogleManagerResponse = RemoveGoogleManagerResponses[keyof RemoveGoogleManagerResponses];
+
 export type ListGoogleMediaData = {
     body?: never;
     path: {
@@ -11737,7 +11978,7 @@ export type AssignGoogleLocationData = {
 
 export type AssignGoogleLocationErrors = {
     /**
-     * Location is not accessible through this login, or already belongs to another brand
+     * Location is not accessible through this login, already belongs to another brand, or manager_email is invalid
      */
     400: ErrorResponse;
     /**
