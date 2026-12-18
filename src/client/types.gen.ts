@@ -3231,6 +3231,10 @@ export type PlatformConstraints = {
     supports_mixed_media: boolean;
     supports_platform_attachment_id: boolean;
     text: TextConstraints;
+    /**
+     * Which video cover options SocialAPI sends to the platform on a video post.
+     */
+    video_cover: VideoCoverConstraints;
 };
 
 export type PlatformConstraintsResponse = {
@@ -4742,6 +4746,17 @@ export type ValidationIssue = {
      */
     segment_index?: number;
     target?: string;
+};
+
+export type VideoCoverConstraints = {
+    /**
+     * Frame is true when `video_cover_timestamp_ms` (a frame of the video) is sent to the platform.
+     */
+    frame: boolean;
+    /**
+     * Image is true when `cover_url` (a cover image) is sent to the platform.
+     */
+    image: boolean;
 };
 
 export type WebhookDetailResponse = {

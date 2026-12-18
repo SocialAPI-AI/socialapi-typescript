@@ -2327,6 +2327,7 @@ export const listPosts = <ThrowOnError extends boolean = false>(options?: Option
  * `min_seconds` and `max_seconds`, instead of all at once; the post is then returned with status `scheduled`.
  * Set `queue_id` instead of `scheduled_at` to schedule the post at the earliest free time of a Queue; the time is in `scheduled_at` on the response.
  * Consumes 1 post credit when the post is published or scheduled; saving a draft is free.
+ * To set a video cover, send `cover_url` (an absolute http or https URL of the cover image) or `video_cover_timestamp_ms` (a whole number of milliseconds from the start of the video, whose frame becomes the cover). Put the key in a target's own `platform_data`, or under the platform name in the post's `platform_data`: `platform_data.<platform>.cover_url`, for example `{"youtube": {"cover_url": "https://..."}}`. The `video_cover` field of GET /posts/validate lists which platforms take each. When a platform takes both and you send both, it gets the image. A key the target does not take returns a warning and is not sent. A malformed value, or a frame at or past the end of the video, is an error.
  */
 export const createPost = <ThrowOnError extends boolean = false>(options: Options<CreatePostData, ThrowOnError>): RequestResult<CreatePostResponses, CreatePostErrors, ThrowOnError> => (options.client ?? client).post<CreatePostResponses, CreatePostErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2370,6 +2371,7 @@ export const getBatchPostMetrics = <ThrowOnError extends boolean = false>(option
  * Get platform constraints
  *
  * Returns media and text constraints for all supported platforms. Cacheable.
+ * `video_cover` says whether a video post on the platform takes, through SocialAPI, a cover image (`cover_url`) and a cover frame (`video_cover_timestamp_ms`). TikTok accounts on the Creator path take a frame only, and TikTok drafts take neither.
  */
 export const getPlatformConstraints = <ThrowOnError extends boolean = false>(options?: Options<GetPlatformConstraintsData, ThrowOnError>): RequestResult<GetPlatformConstraintsResponses, GetPlatformConstraintsErrors, ThrowOnError> => (options?.client ?? client).get<GetPlatformConstraintsResponses, GetPlatformConstraintsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2381,6 +2383,7 @@ export const getPlatformConstraints = <ThrowOnError extends boolean = false>(opt
  * Validate post content
  *
  * Dry-run validation. Returns errors for hard limit violations and warnings for best-practice issues.
+ * Video cover keys are checked too: `cover_url` or `video_cover_timestamp_ms` on a target that does not take it returns a warning, and a malformed value or a frame at or past the end of the video returns an error. Send `targets` or `account_ids` to run these checks.
  */
 export const validatePost = <ThrowOnError extends boolean = false>(options: Options<ValidatePostData, ThrowOnError>): RequestResult<ValidatePostResponses, ValidatePostErrors, ThrowOnError> => (options.client ?? client).post<ValidatePostResponses, ValidatePostErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
