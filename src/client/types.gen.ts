@@ -4221,6 +4221,86 @@ export type TikTokAccountSummaryResponse = {
     video_count: number;
 };
 
+export type TikTokSound = {
+    artist: string;
+    /**
+     * The track length in milliseconds. TikTok reports 0 for some tracks that are only part of a longer piece.
+     */
+    duration_ms: number;
+    /**
+     * The full-length clip, or null when TikTok offers none.
+     */
+    full_clip: TikTokSoundClip | null;
+    genres: Array<string>;
+    /**
+     * Identifies the track. It is not the value a post sends: use a clip's sound_id.
+     */
+    music_id: string;
+    name: string;
+    /**
+     * Plays the track. The link does not expire.
+     */
+    preview_url: string;
+    /**
+     * The track's position in the chosen country, 1 for the most popular.
+     */
+    rank: number;
+    thumbnail_url: string;
+    /**
+     * The most popular part of the track over the last 30 days, or null when TikTok offers none.
+     */
+    trending_clip: TikTokSoundClip | null;
+};
+
+export type TikTokSoundClip = {
+    /**
+     * The clip length in milliseconds.
+     */
+    duration_ms: number;
+    /**
+     * Plays the clip. The link does not expire.
+     */
+    preview_url: string;
+    /**
+     * The value to send as platform_data.tiktok.music_sound_id when publishing.
+     */
+    sound_id: string;
+};
+
+export type TikTokSoundGenre = {
+    /**
+     * A readable English name.
+     */
+    label: string;
+    /**
+     * What the genre query parameter of the sounds list takes.
+     */
+    value: string;
+};
+
+export type TikTokSoundGenresResponse = {
+    data: Array<TikTokSoundGenre>;
+};
+
+export type TikTokSoundsResponse = {
+    /**
+     * The country used, US by default.
+     */
+    country_code: string;
+    /**
+     * At most 100 tracks, ordered by rank. It is empty when TikTok has none for the filters.
+     */
+    data: Array<TikTokSound>;
+    /**
+     * The period used, 7DAY by default.
+     */
+    date_range: string;
+    /**
+     * The genre used, ALL by default.
+     */
+    genre: string;
+};
+
 export type UnpublishRequest = {
     /**
      * AccountID optionally scopes the unpublish to a single platform target.
@@ -4647,6 +4727,10 @@ export type ValidatePostResponse = {
 };
 
 export type ValidationIssue = {
+    /**
+     * The error code of the issue when it has one, such as validation.field_required. Creating the post with the same input fails with publishing.validation_failed, and the code is in its list of issues. If the post is already saved, for example as a draft, publishing it fails the target, and the first of these codes is the target's error code.
+     */
+    code?: string;
     field: string;
     message: string;
     /**
@@ -12642,6 +12726,69 @@ export type LookupThreadsProfileResponses = {
 
 export type LookupThreadsProfileResponse = LookupThreadsProfileResponses[keyof LookupThreadsProfileResponses];
 
+export type ListTiktokSoundsData = {
+    body?: never;
+    path: {
+        /**
+         * Connected account ID
+         */
+        account_id: string;
+    };
+    query?: {
+        /**
+         * A value from GET /platforms/tiktok/sound-genres. Default ALL.
+         */
+        genre?: string;
+        /**
+         * Two uppercase letters, ISO 3166-1 alpha-2. Default US.
+         */
+        country_code?: string;
+        /**
+         * Period the tracks were popular in. Default 7DAY.
+         */
+        date_range?: '1DAY' | '7DAY' | '30DAY' | '90DAY';
+    };
+    url: '/platforms/tiktok/accounts/{account_id}/sounds';
+};
+
+export type ListTiktokSoundsErrors = {
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * TikTok refused the request because the account did not grant a permission. Reconnect the account.
+     */
+    403: ErrorResponse;
+    /**
+     * Account not found
+     */
+    404: ErrorResponse;
+    /**
+     * validation.field_invalid: the account is not a TikTok account, or a query parameter is invalid (the message names it). platform.tiktok.sounds_unavailable: the account is connected through TikTok Login Kit. Reconnect it to choose sounds.
+     */
+    422: ErrorResponse;
+    /**
+     * TikTok rate limit reached. Retry later.
+     */
+    429: ErrorResponse;
+    /**
+     * TikTok could not be reached. Retry later.
+     */
+    503: ErrorResponse;
+};
+
+export type ListTiktokSoundsError = ListTiktokSoundsErrors[keyof ListTiktokSoundsErrors];
+
+export type ListTiktokSoundsResponses = {
+    /**
+     * OK
+     */
+    200: TikTokSoundsResponse;
+};
+
+export type ListTiktokSoundsResponse = ListTiktokSoundsResponses[keyof ListTiktokSoundsResponses];
+
 export type GetTiktokAccountSummaryData = {
     body?: never;
     path: {
@@ -12731,6 +12878,31 @@ export type SyncTiktokVideosResponses = {
 };
 
 export type SyncTiktokVideosResponse = SyncTiktokVideosResponses[keyof SyncTiktokVideosResponses];
+
+export type ListTiktokSoundGenresData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/platforms/tiktok/sound-genres';
+};
+
+export type ListTiktokSoundGenresErrors = {
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+};
+
+export type ListTiktokSoundGenresError = ListTiktokSoundGenresErrors[keyof ListTiktokSoundGenresErrors];
+
+export type ListTiktokSoundGenresResponses = {
+    /**
+     * OK
+     */
+    200: TikTokSoundGenresResponse;
+};
+
+export type ListTiktokSoundGenresResponse = ListTiktokSoundGenresResponses[keyof ListTiktokSoundGenresResponses];
 
 export type SendWhatsappTemplateData = {
     /**
