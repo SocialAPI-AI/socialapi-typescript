@@ -9246,6 +9246,10 @@ export type UnhideCommentErrors = {
      */
     422: ErrorResponse;
     /**
+     * YouTube: the daily limit for hiding and moderating comments is reached (validation.youtube_daily_moderation_limit). Retry after midnight Pacific time
+     */
+    429: ErrorResponse;
+    /**
      * Platform does not support hiding comments
      */
     501: ErrorResponse;
@@ -9304,6 +9308,10 @@ export type HideCommentErrors = {
      * Facebook refused to change the comment's visibility (platform.facebook.comment_not_hideable). Retrying does not help
      */
     422: ErrorResponse;
+    /**
+     * YouTube: the daily limit for hiding and moderating comments is reached (validation.youtube_daily_moderation_limit). Retry after midnight Pacific time
+     */
+    429: ErrorResponse;
     /**
      * Platform does not support hiding comments
      */
@@ -13737,6 +13745,10 @@ export type ModerateYoutubeCommentErrors = {
      * Account not found
      */
     404: ErrorResponse;
+    /**
+     * The daily limit for hiding and moderating comments is reached (validation.youtube_daily_moderation_limit). Retry after midnight Pacific time
+     */
+    429: ErrorResponse;
     /**
      * Account is not a YouTube account, or the connector does not support comment moderation
      */
