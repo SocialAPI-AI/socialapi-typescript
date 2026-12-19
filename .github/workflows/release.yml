@@ -14,33 +14,30 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
-  issues: write
-  id-token: write # npm trusted publishing
+  contents: read
 
 env:
   FIRST_VERSION: 0.1.0
   OASDIFF_VERSION: 1.38.0
+  # From checksums.txt of the oasdiff release, file linux_amd64.tar.gz. Change it with the version.
+  OASDIFF_SHA256: 613037fd6a1d3362a1b742d6d86c338c0eb5ab3511f4942ce3948e78720ea2da
 
 jobs:
-  release:
+  # Runs the npm dependencies, so it can only read the repository.
+  build:
     runs-on: ubuntu-latest
+    outputs:
+      commit: ${{ steps.checkout.outputs.commit }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: checkout
         with:
           ref: main
-          fetch-depth: 0
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-          registry-url: https://registry.npmjs.org
-
-      - run: npm install -g npm@11.6.2 # OIDC trusted publishing requires npm >= 11.5.1
-
-      - name: Install oasdiff
-        run: |
-          curl -sSfL "https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSION}/oasdiff_${OASDIFF_VERSION}_linux_amd64.tar.gz" | tar -xz -C /usr/local/bin oasdiff
 
       - run: npm ci
 
@@ -51,6 +48,55 @@ jobs:
         run: |
           npm run build
           npm test
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: built
+          path: |
+            dist
+            src/client
+          if-no-files-found: error
+
+  # Publishes and commits the files of the build job. Installs no npm package.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write # npm trusted publishing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Check that main is still the commit that was built
+        env:
+          BUILT: ${{ needs.build.outputs.commit }}
+        run: test "$(git rev-parse HEAD)" = "$BUILT"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24 # OIDC trusted publishing requires npm >= 11.5.1, which Node 24 brings
+          registry-url: https://registry.npmjs.org
+
+      - name: Install oasdiff
+        run: |
+          archive="$RUNNER_TEMP/oasdiff.tar.gz"
+          curl -sSfL -o "$archive" "https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSION}/oasdiff_${OASDIFF_VERSION}_linux_amd64.tar.gz"
+          echo "$OASDIFF_SHA256  $archive" | sha256sum --check --strict
+          tar -xzf "$archive" -C /usr/local/bin oasdiff
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: built
+          path: ${{ runner.temp }}/built
+
+      - name: Use the built files
+        run: |
+          rm -rf src/client # so files the generator dropped are dropped here too
+          mv "$RUNNER_TEMP/built/src/client" src/client
+          mv "$RUNNER_TEMP/built/dist" dist
 
       - name: Next version
         id: version
@@ -75,8 +121,20 @@ jobs:
           PUBLISH: ${{ vars.PUBLISH }}
         run: bash scripts/commit-release.sh
 
+  report:
+    needs: [build, publish]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
       - name: Report failure
-        if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/report-failure.sh
