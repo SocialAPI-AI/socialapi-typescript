@@ -226,6 +226,32 @@ export type AdAccount = {
     timezone: string;
 };
 
+export type AdAsset = {
+    /**
+     * The value the other ads routes take, for example as options.page_id, options.identity_id or destination_id.
+     */
+    id: string;
+    name: string;
+    /**
+     * The Facebook Page an Instagram account is connected to.
+     */
+    parent_id?: string;
+    raw?: {
+        [key: string]: unknown;
+    };
+    /**
+     * The identity_type of a TikTok identity, for example TT_USER.
+     */
+    subtype?: string;
+    type: AdAssetType;
+};
+
+export type AdAssetType = 'page' | 'instagram_account' | 'dataset' | 'identity' | 'conversion_action' | 'business';
+
+export type AdAssetsResponse = {
+    data: Array<AdAsset>;
+};
+
 export type AdAudience = {
     /**
      * Approximate size the platform reports, when it reports one.
@@ -511,6 +537,82 @@ export type AdInsightsRecord = {
 
 export type AdInsightsResponse = {
     data: Array<AdInsightsRecord>;
+};
+
+export type AdKeyword = {
+    /**
+     * Absent for a negative keyword that belongs to a campaign.
+     */
+    ad_set_id?: string;
+    /**
+     * The keyword's own bid, in the account currency. Absent when the keyword has none and uses the bid of its ad set.
+     */
+    bid_amount?: string;
+    /**
+     * The campaign the keyword is in, directly or through its ad set.
+     */
+    campaign_id: string;
+    id: string;
+    match_type: AdKeywordMatchType;
+    negative: boolean;
+    /**
+     * Absent for a negative keyword.
+     */
+    platform_status?: string;
+    raw?: {
+        [key: string]: unknown;
+    };
+    /**
+     * Absent for a negative keyword.
+     */
+    status?: AdStatus;
+    text: string;
+};
+
+export type AdKeywordInput = {
+    /**
+     * Required for a keyword. For a negative keyword, send ad_set_id or campaign_id.
+     */
+    ad_set_id?: string;
+    /**
+     * Highest price for one click, in the account currency. Google Ads uses it only when the campaign's bidding strategy takes keyword bids. Not for a negative keyword.
+     */
+    bid_amount?: string;
+    /**
+     * Negative keywords only.
+     */
+    campaign_id?: string;
+    match_type: AdKeywordMatchType;
+    /**
+     * True to stop ads from showing on matching searches.
+     */
+    negative?: boolean;
+    /**
+     * active or paused, default paused. Not for a negative keyword.
+     */
+    status?: AdStatus;
+    /**
+     * At most 80 characters and 10 words.
+     */
+    text: string;
+};
+
+export type AdKeywordMatchType = 'exact' | 'phrase' | 'broad';
+
+export type AdKeywordUpdate = {
+    /**
+     * Highest price for one click, in the account currency. Google Ads uses it only when the campaign's bidding strategy takes keyword bids.
+     */
+    bid_amount?: string;
+    /**
+     * active or paused.
+     */
+    status?: AdStatus;
+};
+
+export type AdKeywordsResponse = {
+    data: Array<AdKeyword>;
+    pagination: PaginationInfo;
 };
 
 export type AdLead = {
@@ -6020,6 +6122,61 @@ export type UpdateAdResponses = {
 
 export type UpdateAdResponse = UpdateAdResponses[keyof UpdateAdResponses];
 
+export type ListAdAssetsData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query: {
+        /**
+         * What to list
+         */
+        type: 'page' | 'instagram_account' | 'dataset' | 'identity' | 'conversion_action' | 'business';
+    };
+    url: '/accounts/{account_id}/ads/assets';
+};
+
+export type ListAdAssetsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type ListAdAssetsError = ListAdAssetsErrors[keyof ListAdAssetsErrors];
+
+export type ListAdAssetsResponses = {
+    /**
+     * OK
+     */
+    200: AdAssetsResponse;
+};
+
+export type ListAdAssetsResponse = ListAdAssetsResponses[keyof ListAdAssetsResponses];
+
 export type ListAdAudiencesData = {
     body?: never;
     path: {
@@ -7092,6 +7249,237 @@ export type GetAdInsightsResponses = {
 };
 
 export type GetAdInsightsResponse = GetAdInsightsResponses[keyof GetAdInsightsResponses];
+
+export type ListAdKeywordsData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query?: {
+        /**
+         * Only keywords of this campaign and its ad sets
+         */
+        campaign_id?: string;
+        /**
+         * Only keywords of this ad set
+         */
+        ad_set_id?: string;
+        /**
+         * Page size, 1 to 100, default 20
+         */
+        limit?: number;
+        /**
+         * next_cursor from the previous page
+         */
+        cursor?: string;
+    };
+    url: '/accounts/{account_id}/ads/keywords';
+};
+
+export type ListAdKeywordsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type ListAdKeywordsError = ListAdKeywordsErrors[keyof ListAdKeywordsErrors];
+
+export type ListAdKeywordsResponses = {
+    /**
+     * OK
+     */
+    200: AdKeywordsResponse;
+};
+
+export type ListAdKeywordsResponse = ListAdKeywordsResponses[keyof ListAdKeywordsResponses];
+
+export type CreateAdKeywordData = {
+    /**
+     * Keyword
+     */
+    body: AdKeywordInput;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/keywords';
+};
+
+export type CreateAdKeywordErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type CreateAdKeywordError = CreateAdKeywordErrors[keyof CreateAdKeywordErrors];
+
+export type CreateAdKeywordResponses = {
+    /**
+     * Created
+     */
+    201: AdKeyword;
+};
+
+export type CreateAdKeywordResponse = CreateAdKeywordResponses[keyof CreateAdKeywordResponses];
+
+export type DeleteAdKeywordData = {
+    body?: never;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+        /**
+         * Keyword ID
+         */
+        keyword_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/keywords/{keyword_id}';
+};
+
+export type DeleteAdKeywordErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type DeleteAdKeywordError = DeleteAdKeywordErrors[keyof DeleteAdKeywordErrors];
+
+export type DeleteAdKeywordResponses = {
+    /**
+     * Keyword deleted
+     */
+    204: void;
+};
+
+export type DeleteAdKeywordResponse = DeleteAdKeywordResponses[keyof DeleteAdKeywordResponses];
+
+export type UpdateAdKeywordData = {
+    /**
+     * Fields to change
+     */
+    body: AdKeywordUpdate;
+    path: {
+        /**
+         * Connected ad account ID
+         */
+        account_id: string;
+        /**
+         * Keyword ID
+         */
+        keyword_id: string;
+    };
+    query?: never;
+    url: '/accounts/{account_id}/ads/keywords/{keyword_id}';
+};
+
+export type UpdateAdKeywordErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorResponse;
+    /**
+     * Not Implemented
+     */
+    501: ErrorResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type UpdateAdKeywordError = UpdateAdKeywordErrors[keyof UpdateAdKeywordErrors];
+
+export type UpdateAdKeywordResponses = {
+    /**
+     * OK
+     */
+    200: AdKeyword;
+};
+
+export type UpdateAdKeywordResponse = UpdateAdKeywordResponses[keyof UpdateAdKeywordResponses];
 
 export type ListAdLeadFormsData = {
     body?: never;
