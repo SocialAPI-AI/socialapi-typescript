@@ -10,7 +10,7 @@ export type Account = {
      */
     bio?: string;
     /**
-     * [always] SocialAPI brand ID this account belongs to
+     * [always] SocialAPI.ai brand ID this account belongs to
      */
     brand_id: string;
     /**
@@ -326,11 +326,11 @@ export type AdBoostRequest = {
         [key: string]: unknown;
     };
     /**
-     * The platform's own post id, for a post not published through SocialAPI.
+     * The platform's own post id, for a post not published through SocialAPI.ai.
      */
     platform_post_id?: string;
     /**
-     * SocialAPI post id of a published post on a platform this ad account can promote (Facebook or Instagram for meta_ads, TikTok for tiktok_ads).
+     * SocialAPI.ai post id of a published post on a platform this ad account can promote (Facebook or Instagram for meta_ads, TikTok for tiktok_ads).
      */
     post_id?: string;
     /**
@@ -822,7 +822,7 @@ export type AnalyticsOverview = {
      */
     accounts_excluded: number;
     /**
-     * Activity is the daily count of replies, DMs and moderation SocialAPI
+     * Activity is the daily count of replies, DMs and moderation SocialAPI.ai
      * performed for the accounts in scope, the same series shape as the
      * history routes.
      */
@@ -938,6 +938,15 @@ export type AssignPageResponse = {
     platform_page_id: string;
 };
 
+export type AttachmentCapability = {
+    max_bytes: number;
+    /**
+     * MimeTypes lists the accepted MIME types. An entry can be a wildcard, such as video* or **.
+     */
+    mime_types: Array<string>;
+    type: SendAttachmentType;
+};
+
 export type Author = {
     avatar_url?: string;
     id?: string;
@@ -1040,12 +1049,35 @@ export type Collaborator = {
     username?: string;
 };
 
+export type CommentAttachmentInput = {
+    /**
+     * Source is the URL or the media id.
+     */
+    source: string;
+    /**
+     * SourceType is url for a publicly reachable image URL, or media_id for a file in your SocialAPI media library.
+     */
+    source_type: CommentAttachmentSourceType;
+    /**
+     * Type is always image: JPEG, PNG or GIF.
+     */
+    type?: CommentAttachmentType;
+};
+
+export type CommentAttachmentSourceType = 'url' | 'media_id';
+
+export type CommentAttachmentType = 'image';
+
 export type CommentCapabilities = {
     can_delete: boolean;
     can_hide: boolean;
     can_like: boolean;
     can_private_reply: boolean;
     can_reply: boolean;
+    /**
+     * CanReplyWithMedia is true when a reply to this comment can carry an image.
+     */
+    can_reply_with_media: boolean;
 };
 
 export type CommentWithCapabilities = {
@@ -1059,7 +1091,7 @@ export type CommentWithCapabilities = {
     created_at: string;
     has_replies: boolean;
     /**
-     * ID is the canonical SocialAPI interaction id (sapi_cmt_…). Prefer it over
+     * ID is the canonical SocialAPI.ai interaction id (sapi_cmt_…). Prefer it over
      * platform_id, which is retained for backward compatibility.
      */
     id: string;
@@ -1069,7 +1101,7 @@ export type CommentWithCapabilities = {
     /**
      * LikedByViewer is true when the connected account has liked this comment.
      * LinkedIn reports it directly. Instagram and Facebook do not report it on
-     * the comment read, so there it means "liked through SocialAPI": a like made
+     * the comment read, so there it means "liked through SocialAPI.ai": a like made
      * in the platform's own app is not reflected.
      */
     liked_by_viewer: boolean;
@@ -1174,6 +1206,55 @@ export type Content = {
     text: string;
 };
 
+export type ConversationCapabilities = {
+    /**
+     * Attachments is empty when the platform takes no attachments. A type can appear more than once, with a different size limit per MIME type.
+     */
+    attachments: Array<AttachmentCapability>;
+    /**
+     * MarkSeen is true when the mark_seen sender action is available.
+     */
+    mark_seen: boolean;
+    /**
+     * MaxAttachments is how many attachments one send can carry. Each is delivered as its own message.
+     */
+    max_attachments: number;
+    max_text_length: number;
+    /**
+     * ReactionEmojis lists the only emojis the platform accepts as a reaction. Null when any single emoji works.
+     */
+    reaction_emojis: Array<string> | null;
+    reactions: boolean;
+    /**
+     * ReplyTo is true when a message can quote an earlier one with reply_to_message_id.
+     */
+    reply_to: boolean;
+    /**
+     * TextFormats lists the values text_format accepts.
+     */
+    text_formats: Array<DmTextFormat>;
+    /**
+     * Typing is true when the typing_on sender action is available.
+     */
+    typing: boolean;
+    /**
+     * TypingMarksSeen is true when showing the typing indicator also marks the contact's messages as seen.
+     */
+    typing_marks_seen: boolean;
+    /**
+     * Unsend is true when a message you sent can be deleted for both sides.
+     */
+    unsend: boolean;
+    /**
+     * UnsendWindowSeconds is how many seconds after sending a message can still be unsent. Null when the platform sets no limit, or when unsend is false.
+     */
+    unsend_window_seconds: number | null;
+    /**
+     * Voice is true when an audio attachment can be sent as a voice note.
+     */
+    voice: boolean;
+};
+
 export type ConversationResponse = {
     data: InboxConversation;
 };
@@ -1243,7 +1324,7 @@ export type CreateInviteRequest = {
      */
     manager_email?: string;
     /**
-     * Set to true to connect the profile through the Google login of manager_email instead of the login of the person who opens the link. That person only signs in to add manager_email as a manager. The profile is connected to the brand, and account.connected is sent, once manager_email has access to it. Requires manager_email to be the email of a Google login you already connected to SocialAPI, otherwise the request fails with validation.manager_login_required. Follow the result in manager_invite of GET /v1/invites.
+     * Set to true to connect the profile through the Google login of manager_email instead of the login of the person who opens the link. That person only signs in to add manager_email as a manager. The profile is connected to the brand, and account.connected is sent, once manager_email has access to it. Requires manager_email to be the email of a Google login you already connected to SocialAPI.ai, otherwise the request fails with validation.manager_login_required. Follow the result in manager_invite of GET /v1/invites.
      */
     manager_only?: boolean;
     /**
@@ -1375,6 +1456,17 @@ export type CreateQueueParams = {
     timezone: string;
 };
 
+export type CreateSavedReplyParams = {
+    /**
+     * The reply itself, 1 to 4096 characters. Line breaks are kept. Required.
+     */
+    text: string;
+    /**
+     * Name shown in the list, 1 to 100 characters. Required.
+     */
+    title: string;
+};
+
 export type CreateWebhookRequest = {
     /**
      * Events is the list of event types to subscribe to.
@@ -1439,7 +1531,7 @@ export type DmAttachmentInput = {
     /**
      * SourceType selects how Source is interpreted:
      * - "url": Source is a publicly reachable media URL the platform fetches directly.
-     * - "media_id": Source is a file id in your SocialAPI media library
+     * - "media_id": Source is a file id in your SocialAPI.ai media library
      * (GET /v1/media).
      * - "platform_attachment_id": Source is an id of media already uploaded to the
      * target platform (for example a Meta attachment_id) to reuse without re-upload.
@@ -1452,13 +1544,18 @@ export type DmAttachmentInput = {
      */
     type?: MediaFileType;
     /**
-     * Voice sends an audio attachment as a native voice note (waveform and
-     * playback-speed controls) instead of a file bubble. WhatsApp only, and only
-     * for audio whose file is Ogg encoded with the OPUS codec; WhatsApp rejects
-     * any other container or codec. Ignored on other platforms.
+     * Voice sends an audio attachment as a voice note. With a media_id source, a
+     * recording of up to 5 minutes and 25 MB in WebM, MKV, Ogg, MP4, M4A, MOV, 3GP,
+     * 3G2, MP3, AAC, WAV, AMR or FLAC is converted for the platform: it arrives as a
+     * native voice note on WhatsApp and Telegram, and as audio on Instagram and
+     * Facebook. Any other recording answers 400 validation.voice_note_invalid. With
+     * a url source the file is sent as it is, so on WhatsApp and Telegram it must be
+     * Ogg encoded with the OPUS codec. Ignored on other platforms.
      */
     voice?: boolean;
 };
+
+export type DmTextFormat = 'plain' | 'markers';
 
 export type DailyInsight = {
     /**
@@ -2379,10 +2476,18 @@ export type ImportRowError = {
 
 export type InboxConversation = {
     account_id: string;
+    /**
+     * Capabilities is what you can send and do in this conversation.
+     */
+    capabilities: ConversationCapabilities;
     created_at: string;
     id: string;
     last_message: string;
     last_message_at: string | null;
+    /**
+     * LastMessageAttachment is the first attachment of the latest message, or null when that message has none.
+     */
+    last_message_attachment: LastMessageAttachment | null;
     page_id?: string;
     participant_id: string;
     participant_name: string;
@@ -2396,13 +2501,27 @@ export type InboxConversation = {
 };
 
 export type InboxMessage = {
+    /**
+     * AttachmentType is the platform's own label for the first attachment, such as document or share. Use the type in attachments for a normalized value.
+     */
     attachment_type: string | null;
+    /**
+     * AttachmentURL is the URL of the first attachment.
+     */
     attachment_url: string | null;
+    /**
+     * Attachments lists every attachment of the message, empty when there is none.
+     */
+    attachments: Array<MessageAttachment>;
     conversation_id: string;
     created_at: string;
     direction: string;
     id: string;
     platform_id: string;
+    /**
+     * Reactions lists the emojis on the message, at most one from each side.
+     */
+    reactions: Array<MessageReaction>;
     /**
      * ReplyTo is the message this one replies to, or null when it is not a reply.
      */
@@ -2521,11 +2640,11 @@ export type Interaction = {
      */
     content: Content;
     /**
-     * [optional] SocialAPI conversation ID; set on Facebook, Instagram, WhatsApp and Telegram DMs that belong to a conversation
+     * [optional] SocialAPI.ai conversation ID; set on Facebook, Instagram, WhatsApp and Telegram DMs that belong to a conversation
      */
     conversation_id?: string;
     /**
-     * [always] SocialAPI interaction ID (sapi_cmt_/sapi_rev_/sapi_dm_/sapi_mnt_ prefix)
+     * [always] SocialAPI.ai interaction ID (sapi_cmt_/sapi_rev_/sapi_dm_/sapi_mnt_ prefix)
      */
     id: string;
     /**
@@ -2535,7 +2654,7 @@ export type Interaction = {
         [key: string]: unknown;
     } | null;
     /**
-     * [platform: facebook] SocialAPI page ID identifying which Page received the event. Set for Facebook Page-scoped events; empty for platforms without a multi-page account model (e.g. Instagram), where account_id already identifies the account.
+     * [platform: facebook] SocialAPI.ai page ID identifying which Page received the event. Set for Facebook Page-scoped events; empty for platforms without a multi-page account model (e.g. Instagram), where account_id already identifies the account.
      */
     page_id?: string;
     /**
@@ -2547,7 +2666,7 @@ export type Interaction = {
      */
     platform: Platform;
     /**
-     * [optional] Platform-native message id, byte-identical to the platform_id of the matching row from GET /v1/inbox/conversations/{conversation_id}/messages. Set on Instagram, Facebook and WhatsApp dm.received and dm.sent, on Telegram dm.received, and on Instagram and Facebook dm.postback, so a delivered event can be joined to a message from that endpoint: id is a SocialAPI interaction id, which the messages endpoint does not return, so without this the two carry no field in common. Empty for dm.referral, which has no platform message id.
+     * [optional] Platform-native message id, byte-identical to the platform_id of the matching row from GET /v1/inbox/conversations/{conversation_id}/messages. Set on Instagram, Facebook and WhatsApp dm.received and dm.sent, on Telegram dm.received, and on Instagram and Facebook dm.postback, so a delivered event can be joined to a message from that endpoint: id is a SocialAPI.ai interaction id, which the messages endpoint does not return, so without this the two carry no field in common. Empty for dm.referral, which has no platform message id.
      */
     platform_id?: string;
     /**
@@ -2555,7 +2674,7 @@ export type Interaction = {
      */
     platform_post_id?: string;
     /**
-     * [optional] SocialAPI post ID; empty when the interaction is not linked to a post
+     * [optional] SocialAPI.ai post ID; empty when the interaction is not linked to a post
      */
     post_id?: string;
     /**
@@ -2693,6 +2812,17 @@ export type KeywordFilter = {
 };
 
 export type KeywordMatch = 'contains' | 'exact';
+
+export type LastMessageAttachment = {
+    /**
+     * Type is the normalized kind of the attachment, as in a message's attachments.
+     */
+    type: MessageAttachmentType;
+    /**
+     * Voice is true for a recorded voice note.
+     */
+    voice: boolean;
+};
 
 export type LinkedInInsightsResponse = {
     data: PageInsights;
@@ -2853,6 +2983,35 @@ export type MentionsListResponse = {
     next_cursor?: string;
 };
 
+export type MessageAttachment = {
+    /**
+     * MimeType is omitted when unknown.
+     */
+    mime_type?: string;
+    /**
+     * Name is the file name, or the title of shared content. Omitted when unknown.
+     */
+    name?: string;
+    /**
+     * Size is in bytes. Omitted when unknown.
+     */
+    size?: number;
+    /**
+     * Type is the normalized kind of the attachment. Anything that is not an image, a video, an audio clip or a sticker is a file, shared posts and reels included.
+     */
+    type: MessageAttachmentType;
+    /**
+     * URL is the attachment's URL, empty when there is none to open.
+     */
+    url: string;
+    /**
+     * Voice is true for a recorded voice note.
+     */
+    voice: boolean;
+};
+
+export type MessageAttachmentType = 'image' | 'video' | 'audio' | 'file' | 'sticker';
+
 export type MessageButton = {
     payload?: string;
     title: string;
@@ -2883,6 +3042,15 @@ export type MessageListSection = {
 export type MessageQuickReply = {
     payload?: string;
     title: string;
+};
+
+export type MessageReaction = {
+    /**
+     * Actor is contact for the other participant, account for your connected account.
+     */
+    actor: ReactionActor;
+    created_at: string;
+    emoji: string;
 };
 
 export type MessageRef = {
@@ -2934,7 +3102,7 @@ export type MetricSeries = {
      */
     points: Array<AnalyticsPoint>;
     /**
-     * Source is reported (the platform's own figure for that day), sampled (the total as it stood that day), owned (counted by SocialAPI), or mixed when the sum combines more than one.
+     * Source is reported (the platform's own figure for that day), sampled (the total as it stood that day), owned (counted by SocialAPI.ai), or mixed when the sum combines more than one.
      */
     source: string;
 };
@@ -2966,7 +3134,7 @@ export type MigrationAssessment = {
      */
     recommended_plan: MigrationPlan;
     /**
-     * Accounts SocialAPI can serve.
+     * Accounts SocialAPI.ai can serve.
      */
     servable_accounts: number;
     /**
@@ -3005,7 +3173,7 @@ export type MigrationResponse = {
      */
     assessed_at: string | null;
     /**
-     * Your accounts and how they map to SocialAPI. Null until started, or when your provider could not be read.
+     * Your accounts and how they map to SocialAPI.ai. Null until started, or when your provider could not be read.
      */
     assessment: MigrationAssessment | null;
     /**
@@ -3033,7 +3201,7 @@ export type MigrationResponse = {
      */
     created_at: string | null;
     /**
-     * Accounts already reconnected to SocialAPI.
+     * Accounts already reconnected to SocialAPI.ai.
      */
     cut_over: number;
     /**
@@ -3334,7 +3502,7 @@ export type PlatformConstraints = {
     supports_platform_attachment_id: boolean;
     text: TextConstraints;
     /**
-     * Which video cover options SocialAPI sends to the platform on a video post.
+     * Which video cover options SocialAPI.ai sends to the platform on a video post.
      */
     video_cover: VideoCoverConstraints;
 };
@@ -3738,7 +3906,7 @@ export type PrivateReplyAttachmentInput = {
     /**
      * SourceType selects how Source is interpreted:
      * - "url": Source is a publicly reachable media URL the platform fetches directly.
-     * - "media_id": Source is a file id in your SocialAPI media library
+     * - "media_id": Source is a file id in your SocialAPI.ai media library
      * (GET /v1/media).
      * - "platform_attachment_id": Source is an id of media already uploaded to the
      * target platform (for example a Meta attachment_id).
@@ -3833,6 +4001,24 @@ export type ReactToMessageRequest = {
     reaction: string;
 };
 
+export type ReactionActor = 'contact' | 'account';
+
+export type ReplyCommentRequest = {
+    account_id: string;
+    /**
+     * Attachment sends one image with the reply. Available when the comment's capabilities.can_reply_with_media is true.
+     */
+    attachment?: CommentAttachmentInput;
+    /**
+     * CommentID is the comment to reply to. Leave it out to comment on the post itself.
+     */
+    comment_id?: string;
+    /**
+     * Text is required unless an attachment is sent.
+     */
+    text?: string;
+};
+
 export type ReplyReviewRequest = {
     account_id: string;
     text: string;
@@ -3919,11 +4105,41 @@ export type ReviewsListResponse = {
     summary: ReviewSummaryResponse;
 };
 
+export type SavedReply = {
+    /**
+     * When the saved reply was created.
+     */
+    created_at: string;
+    /**
+     * Saved reply ID.
+     */
+    id: string;
+    /**
+     * The reply itself. Line breaks are kept.
+     */
+    text: string;
+    /**
+     * Name shown in the list.
+     */
+    title: string;
+    /**
+     * When the saved reply was last changed.
+     */
+    updated_at: string;
+};
+
+export type SavedReplyListResponse = {
+    /**
+     * Saved replies, sorted by title.
+     */
+    data: Array<SavedReply>;
+};
+
 export type SchedulingConstraints = {
     /**
      * Mode reflects the platform's native scheduling support: "native" when the
      * platform can schedule the post itself, "server_side" when the platform has
-     * no native scheduling and SocialAPI holds the post and publishes it at the
+     * no native scheduling and SocialAPI.ai holds the post and publishes it at the
      * scheduled time. Regardless of mode, scheduled_at is accepted whenever
      * Supported is true. Empty when Supported is false.
      */
@@ -3964,6 +4180,8 @@ export type SelectProfileRequest = {
      */
     platform_account_id?: string;
 };
+
+export type SendAttachmentType = 'image' | 'video' | 'audio' | 'file';
 
 export type SendMessageRequest = {
     account_id: string;
@@ -4009,11 +4227,14 @@ export type SendMessageRequest = {
      */
     quick_replies?: Array<MessageQuickReply>;
     /**
-     * ReplyToMessageID makes the first sent bubble a reply to a specific prior
-     * message (Meta reply_to.mid). Instagram/Facebook only.
+     * ReplyToMessageID makes the first sent message a reply to an earlier one. Set it to that message's platform_id. Available when the conversation's capabilities.reply_to is true.
      */
     reply_to_message_id?: string;
     text?: string;
+    /**
+     * TextFormat is plain by default: the text and captions are sent exactly as written. With markers, *bold*, _italic_, ~strike~ and ```mono``` at word boundaries are shown as formatted text. Use a format listed in the conversation's capabilities.text_formats.
+     */
+    text_format?: DmTextFormat;
 };
 
 export type SendMessageResponse = {
@@ -4416,7 +4637,7 @@ export type UnpublishRequest = {
 
 export type UpdateAccountPermissionsRequest = {
     /**
-     * Permissions replaces the account's permissions. Required unless post_series_enabled is sent. Send null to give the account every permission, including ones added later. An empty list is rejected. Removing a permission immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers; posts published through SocialAPI are kept. Valid values: posts.read, posts.write, comments.read, comments.write, messages.read, messages.write, reviews.read, reviews.write, analytics.read.
+     * Permissions replaces the account's permissions. Required unless post_series_enabled is sent. Send null to give the account every permission, including ones added later. An empty list is rejected. Removing a permission immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers; posts published through SocialAPI.ai are kept. Valid values: posts.read, posts.write, comments.read, comments.write, messages.read, messages.write, reviews.read, reviews.write, analytics.read.
      */
     permissions?: Array<string> | null;
     /**
@@ -4656,6 +4877,17 @@ export type UpdateQueueResponse = {
      * When the Queue was last changed.
      */
     updated_at: string;
+};
+
+export type UpdateSavedReplyParams = {
+    /**
+     * New text, 1 to 4096 characters. Line breaks are kept.
+     */
+    text?: string;
+    /**
+     * New title, 1 to 100 characters.
+     */
+    title?: string;
 };
 
 export type UpdateWebhookRequest = {
@@ -5030,7 +5262,7 @@ export type WhatsAppSendTemplateResponse = {
      */
     contacts: Array<WhatsAppContact>;
     /**
-     * MessageID is the SocialAPI message ID for the send, matching the "id"
+     * MessageID is the SocialAPI.ai message ID for the send, matching the "id"
      * field on the dm.status.* webhooks for this message. Empty when WhatsApp
      * returned no wamid or no canonical wa_id, since an ID built from half the
      * pair would collide across conversations.
@@ -9487,11 +9719,7 @@ export type ReplyToCommentData = {
     /**
      * Reply content
      */
-    body: {
-        account_id?: string;
-        comment_id?: string;
-        text?: string;
-    };
+    body: ReplyCommentRequest;
     path: {
         /**
          * Platform post ID
@@ -9504,7 +9732,7 @@ export type ReplyToCommentData = {
 
 export type ReplyToCommentErrors = {
     /**
-     * Missing required fields
+     * Missing required fields, an invalid attachment (validation.attachment_invalid), or an attachment on a platform whose comment replies take text only (validation.attachment_unsupported)
      */
     400: ErrorResponse;
     /**
@@ -10148,7 +10376,7 @@ export type SendMessageData = {
 
 export type SendMessageErrors = {
     /**
-     * Invalid request body, missing required fields, or messaging window closed (platform.instagram.window_closed / platform.facebook.window_closed: the recipient must message you first to reopen the 24-hour window). After the platform refuses a thread for a closed window, later untagged sends on it fail with the same code, at no credit cost, until the recipient messages you again. messaging.human_agent_window_closed: message_tag was sent after the human agent window closed, so the person must message you first.
+     * Invalid request body, missing required fields, a text_format this platform does not take (validation.text_format_unsupported: send plain), or messaging window closed (platform.instagram.window_closed / platform.facebook.window_closed: the recipient must message you first to reopen the 24-hour window). After the platform refuses a thread for a closed window, later untagged sends on it fail with the same code, at no credit cost, until the recipient messages you again. messaging.human_agent_window_closed: message_tag was sent after the human agent window closed, so the person must message you first. validation.voice_note_invalid: the recording is unreadable, longer than 5 minutes or larger than 25 MB. Send a shorter or re-recorded file.
      */
     400: ErrorResponse;
     /**
@@ -10164,7 +10392,7 @@ export type SendMessageErrors = {
      */
     404: ErrorResponse;
     /**
-     * The platform could not fetch or accept an attachment (platform.instagram.attachment_failed, platform.facebook.attachment_failed): check that the URL is publicly reachable and the file type and size are supported. messaging.tag_not_supported: message_tag is not HUMAN_AGENT, or this account does not accept message tags; send without message_tag.
+     * The platform could not fetch or accept an attachment (platform.instagram.attachment_failed, platform.facebook.attachment_failed, platform.telegram.attachment_failed, platform.zalo.attachment_failed): check that the URL is publicly reachable and the file type and size are supported. messaging.tag_not_supported: message_tag is not HUMAN_AGENT, or this account does not accept message tags; send without message_tag.
      */
     422: ErrorResponse;
     /**
@@ -10187,6 +10415,60 @@ export type SendMessageResponses = {
 };
 
 export type SendMessageResponse2 = SendMessageResponses[keyof SendMessageResponses];
+
+export type UnsendMessageData = {
+    body?: never;
+    path: {
+        /**
+         * Conversation ID
+         */
+        conversation_id: string;
+        /**
+         * The message's platform_id
+         */
+        message_id: string;
+    };
+    query?: never;
+    url: '/inbox/conversations/{conversation_id}/messages/{message_id}';
+};
+
+export type UnsendMessageErrors = {
+    /**
+     * Messages on this platform cannot be unsent (validation.unsend_unsupported), the other participant sent the message (validation.unsend_not_own), or it was sent too long ago (validation.unsend_window_expired)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * The key's scopes do not include dms:send, or the account lacks the messages.write permission (account.permission_missing)
+     */
+    403: ErrorResponse;
+    /**
+     * Conversation or message not found
+     */
+    404: ErrorResponse;
+    /**
+     * Rate limit exceeded
+     */
+    429: ErrorResponse;
+    /**
+     * Upstream platform API error
+     */
+    503: ErrorResponse;
+};
+
+export type UnsendMessageError = UnsendMessageErrors[keyof UnsendMessageErrors];
+
+export type UnsendMessageResponses = {
+    /**
+     * Message unsent
+     */
+    204: void;
+};
+
+export type UnsendMessageResponse = UnsendMessageResponses[keyof UnsendMessageResponses];
 
 export type RemoveMessageReactionData = {
     body?: never;
@@ -10268,7 +10550,7 @@ export type AddMessageReactionData = {
 
 export type AddMessageReactionErrors = {
     /**
-     * Invalid body, missing account_id, or reaction is not a single emoji
+     * Invalid body, missing account_id, or a reaction that is not a single emoji the platform accepts (validation.invalid_reaction)
      */
     400: ErrorResponse;
     /**
@@ -10359,7 +10641,7 @@ export type SendSenderActionData = {
 
 export type SendSenderActionErrors = {
     /**
-     * Invalid body, missing account_id, unknown action, or an action the platform does not offer
+     * Invalid body, missing account_id, unknown action, or an action the platform does not offer (validation.sender_action_unsupported)
      */
     400: ErrorResponse;
     /**
@@ -10374,10 +10656,6 @@ export type SendSenderActionErrors = {
      * Rate limit exceeded
      */
     429: ErrorResponse;
-    /**
-     * Platform does not support sender actions
-     */
-    501: ErrorResponse;
     /**
      * Upstream platform API error
      */
@@ -10570,6 +10848,158 @@ export type ReplyToReviewResponses = {
 };
 
 export type ReplyToReviewResponse2 = ReplyToReviewResponses[keyof ReplyToReviewResponses];
+
+export type ListSavedRepliesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/inbox/saved-replies';
+};
+
+export type ListSavedRepliesErrors = {
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * The key's scopes do not include inbox:read
+     */
+    403: ErrorResponse;
+};
+
+export type ListSavedRepliesError = ListSavedRepliesErrors[keyof ListSavedRepliesErrors];
+
+export type ListSavedRepliesResponses = {
+    /**
+     * OK
+     */
+    200: SavedReplyListResponse;
+};
+
+export type ListSavedRepliesResponse = ListSavedRepliesResponses[keyof ListSavedRepliesResponses];
+
+export type CreateSavedReplyData = {
+    /**
+     * Title and text
+     */
+    body: CreateSavedReplyParams;
+    path?: never;
+    query?: never;
+    url: '/inbox/saved-replies';
+};
+
+export type CreateSavedReplyErrors = {
+    /**
+     * Invalid body (validation.body_invalid), or a title or text that is empty or too long (validation.field_invalid)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * The key's scopes do not include inbox:write
+     */
+    403: ErrorResponse;
+    /**
+     * You already have 500 saved replies. Delete one to add another (validation.saved_replies_limit)
+     */
+    409: ErrorResponse;
+};
+
+export type CreateSavedReplyError = CreateSavedReplyErrors[keyof CreateSavedReplyErrors];
+
+export type CreateSavedReplyResponses = {
+    /**
+     * Created
+     */
+    201: SavedReply;
+};
+
+export type CreateSavedReplyResponse = CreateSavedReplyResponses[keyof CreateSavedReplyResponses];
+
+export type DeleteSavedReplyData = {
+    body?: never;
+    path: {
+        /**
+         * Saved reply ID
+         */
+        saved_reply_id: string;
+    };
+    query?: never;
+    url: '/inbox/saved-replies/{saved_reply_id}';
+};
+
+export type DeleteSavedReplyErrors = {
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * The key's scopes do not include inbox:write
+     */
+    403: ErrorResponse;
+    /**
+     * Saved reply not found
+     */
+    404: ErrorResponse;
+};
+
+export type DeleteSavedReplyError = DeleteSavedReplyErrors[keyof DeleteSavedReplyErrors];
+
+export type DeleteSavedReplyResponses = {
+    /**
+     * Saved reply deleted
+     */
+    204: void;
+};
+
+export type DeleteSavedReplyResponse = DeleteSavedReplyResponses[keyof DeleteSavedReplyResponses];
+
+export type UpdateSavedReplyData = {
+    /**
+     * Fields to change
+     */
+    body: UpdateSavedReplyParams;
+    path: {
+        /**
+         * Saved reply ID
+         */
+        saved_reply_id: string;
+    };
+    query?: never;
+    url: '/inbox/saved-replies/{saved_reply_id}';
+};
+
+export type UpdateSavedReplyErrors = {
+    /**
+     * Invalid body (validation.body_invalid), or a title or text that is empty or too long (validation.field_invalid)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * The key's scopes do not include inbox:write
+     */
+    403: ErrorResponse;
+    /**
+     * Saved reply not found
+     */
+    404: ErrorResponse;
+};
+
+export type UpdateSavedReplyError = UpdateSavedReplyErrors[keyof UpdateSavedReplyErrors];
+
+export type UpdateSavedReplyResponses = {
+    /**
+     * OK
+     */
+    200: SavedReply;
+};
+
+export type UpdateSavedReplyResponse = UpdateSavedReplyResponses[keyof UpdateSavedReplyResponses];
 
 export type GetInboxSyncStatusData = {
     body?: never;
@@ -11058,7 +11488,7 @@ export type GetMediaUploadUrlData = {
     path?: never;
     query: {
         /**
-         * MIME type (e.g. image/jpeg, video/mp4, or application/pdf for a LinkedIn document post)
+         * MIME type of the file, such as image/jpeg, video/mp4, audio/ogg or application/pdf
          */
         media_type: string;
         /**
@@ -11187,7 +11617,7 @@ export type StartMigrationErrors = {
      */
     403: ErrorResponse;
     /**
-     * Another SocialAPI account is already migrating this provider account (`migration.already_claimed`)
+     * Another SocialAPI.ai account is already migrating this provider account (`migration.already_claimed`)
      */
     409: ErrorResponse;
     /**
@@ -14332,7 +14762,7 @@ export type GetBatchPostMetricsData = {
     path?: never;
     query: {
         /**
-         * Comma-separated post IDs (SocialAPI or platform), at most 20
+         * Comma-separated post IDs (SocialAPI.ai or platform), at most 20
          */
         post_ids: string;
     };
@@ -14465,7 +14895,7 @@ export type GetPostData = {
     body?: never;
     path: {
         /**
-         * SocialAPI post ID (UUID) or platform post ID
+         * SocialAPI.ai post ID (UUID) or platform post ID
          */
         post_id: string;
     };
@@ -14552,7 +14982,7 @@ export type GetPostAnalyticsData = {
     body?: never;
     path: {
         /**
-         * SocialAPI post ID (UUID)
+         * SocialAPI.ai post ID (UUID)
          */
         post_id: string;
     };
@@ -14615,7 +15045,7 @@ export type GetPostMetricsData = {
     body?: never;
     path: {
         /**
-         * SocialAPI post ID (UUID) or platform post ID
+         * SocialAPI.ai post ID (UUID) or platform post ID
          */
         post_id: string;
     };
