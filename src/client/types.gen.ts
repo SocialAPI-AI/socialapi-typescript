@@ -10687,6 +10687,10 @@ export type GetInboxMediaData = {
 
 export type GetInboxMediaErrors = {
     /**
+     * The key's scopes do not include dms:read
+     */
+    403: ErrorResponse;
+    /**
      * Unknown media, or not owned by the caller
      */
     404: ErrorResponse;
@@ -11429,6 +11433,10 @@ export type GetMediaStorageErrors = {
      */
     401: ErrorResponse;
     /**
+     * The key's scopes do not include media:read
+     */
+    403: ErrorResponse;
+    /**
      * Internal Server Error
      */
     500: ErrorResponse;
@@ -11542,6 +11550,10 @@ export type DeleteMediaErrors = {
      * Unauthorized
      */
     401: ErrorResponse;
+    /**
+     * The key's scopes do not include media:write
+     */
+    403: ErrorResponse;
     /**
      * Not Found
      */
@@ -13770,7 +13782,7 @@ export type SendWhatsappTemplateErrors = {
      */
     401: ErrorResponse;
     /**
-     * whatsapp.paid_plan_required: template sends need a paid plan
+     * whatsapp.paid_plan_required: template sends need a paid plan. auth.insufficient_scope: the key's scopes do not include dms:send
      */
     403: ErrorResponse;
     /**
@@ -13825,6 +13837,10 @@ export type DeleteWhatsappTemplateErrors = {
      */
     401: ErrorResponse;
     /**
+     * The key's scopes do not include accounts:manage
+     */
+    403: ErrorResponse;
+    /**
      * Account not found or template does not exist
      */
     404: ErrorResponse;
@@ -13872,6 +13888,10 @@ export type ListWhatsappTemplatesErrors = {
      */
     401: ErrorResponse;
     /**
+     * The key's scopes do not include accounts:read
+     */
+    403: ErrorResponse;
+    /**
      * Account not found or not owned by caller
      */
     404: ErrorResponse;
@@ -13917,6 +13937,10 @@ export type CreateWhatsappTemplateErrors = {
      */
     401: ErrorResponse;
     /**
+     * The key's scopes do not include accounts:manage
+     */
+    403: ErrorResponse;
+    /**
      * Account not found or not owned by caller
      */
     404: ErrorResponse;
@@ -13958,6 +13982,10 @@ export type DeregisterWhatsappPhoneNumberErrors = {
      * Invalid or missing API key
      */
     401: ErrorResponse;
+    /**
+     * The key's scopes do not include accounts:manage
+     */
+    403: ErrorResponse;
     /**
      * Account not found or not owned by caller
      */
@@ -14003,6 +14031,10 @@ export type RegisterWhatsappPhoneNumberErrors = {
      * Invalid or missing API key
      */
     401: ErrorResponse;
+    /**
+     * The key's scopes do not include accounts:manage
+     */
+    403: ErrorResponse;
     /**
      * Account not found or not owned by caller
      */
@@ -14053,6 +14085,10 @@ export type RequestWhatsappVerificationCodeErrors = {
      */
     401: ErrorResponse;
     /**
+     * The key's scopes do not include accounts:manage
+     */
+    403: ErrorResponse;
+    /**
      * Account not found or not owned by caller
      */
     404: ErrorResponse;
@@ -14094,6 +14130,10 @@ export type GetWhatsappPhoneNumberStatusErrors = {
      * Invalid or missing API key
      */
     401: ErrorResponse;
+    /**
+     * The key's scopes do not include accounts:read
+     */
+    403: ErrorResponse;
     /**
      * Account not found or not owned by caller
      */
@@ -14140,6 +14180,10 @@ export type VerifyWhatsappPhoneNumberErrors = {
      */
     401: ErrorResponse;
     /**
+     * The key's scopes do not include accounts:manage
+     */
+    403: ErrorResponse;
+    /**
      * Account not found or not owned by caller
      */
     404: ErrorResponse;
@@ -14181,6 +14225,10 @@ export type GetWhatsappBusinessProfileErrors = {
      * Invalid or missing API key
      */
     401: ErrorResponse;
+    /**
+     * The key's scopes do not include accounts:read
+     */
+    403: ErrorResponse;
     /**
      * Phone number not owned by caller or not connected
      */
@@ -14226,6 +14274,10 @@ export type UpdateWhatsappBusinessProfileErrors = {
      * Invalid or missing API key
      */
     401: ErrorResponse;
+    /**
+     * The key's scopes do not include accounts:manage
+     */
+    403: ErrorResponse;
     /**
      * Phone number not owned by caller or not connected
      */
@@ -14297,6 +14349,10 @@ export type GetWhatsappTemplateErrors = {
      */
     401: ErrorResponse;
     /**
+     * The key's scopes do not include accounts:read
+     */
+    403: ErrorResponse;
+    /**
      * Template not found or no WhatsApp account connected
      */
     404: ErrorResponse;
@@ -14341,6 +14397,10 @@ export type UpdateWhatsappTemplateErrors = {
      * Invalid or missing API key
      */
     401: ErrorResponse;
+    /**
+     * The key's scopes do not include accounts:manage
+     */
+    403: ErrorResponse;
     /**
      * Template not found or no WhatsApp account connected
      */
