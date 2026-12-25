@@ -22,6 +22,10 @@ export type Account = {
      */
     effective_permissions: Array<string> | null;
     /**
+     * ExtraPermissions is present on X accounts only: the extra permissions this account holds, out of bookmarks, followers, likes, lists, mutes and spaces. An empty list when it holds none. To add one, connect the account again and name it in extra_permissions.
+     */
+    extra_permissions?: Array<string>;
+    /**
      * [always]
      */
     id: string;
@@ -67,6 +71,10 @@ export type Account = {
      * [optional] Profile picture URL
      */
     profile_picture_url?: string;
+    /**
+     * RealtimeEventsEnabled is present on X accounts only: whether replies, mentions, quotes, reposts and messages reach you as they happen. Off by default. X bills your own X app $0.005 per reply, mention, quote or repost and $0.010 per message received, so turn it on with PATCH /v1/accounts/{account_id} only if you accept that cost.
+     */
+    realtime_events_enabled?: boolean;
     /**
      * [optional] Human-readable reason; only set when Status == "reconnect_required"
      */
@@ -796,6 +804,14 @@ export type AddGoogleManagerRequest = {
     email: string;
 };
 
+export type AddTwitterBookmarkRequest = {
+    /**
+     * Bookmark folder to add the post to.
+     */
+    folder_id?: string;
+    post_id: string;
+};
+
 export type AdsResponse = {
     data: Array<Ad>;
     pagination: PaginationInfo;
@@ -1202,6 +1218,10 @@ export type ConnectRequest = {
      */
     brand_id?: string;
     /**
+     * ExtraPermissions are X permissions to request on top of permissions. Platform twitter only. They are requested only when you name them here, and a reconnect keeps the ones the account already holds. Valid values: bookmarks, lists, mutes, followers, likes, spaces.
+     */
+    extra_permissions?: Array<string>;
+    /**
      * Email address of a person to invite as a manager of the Google Business Profile once it is connected. Platform google only. The Google login that connects must be an owner of the profile. A refused invitation does not fail the connection: read the result in manager_invite.
      */
     manager_email?: string;
@@ -1259,6 +1279,9 @@ export type ConversationCapabilities = {
      * MaxAttachments is how many attachments one send can carry. Each is delivered as its own message.
      */
     max_attachments: number;
+    /**
+     * MaxTextLength is 0 when the platform encrypts the conversation, so it cannot be answered here.
+     */
     max_text_length: number;
     /**
      * ReactionEmojis lists the only emojis the platform accepts as a reaction. Null when any single emoji works.
@@ -1401,7 +1424,7 @@ export type CreateKeyResponse = {
 
 export type CreatePostRequest = {
     /**
-     * FirstComment is auto-posted as the first comment after publishing (Instagram, Facebook, YouTube). Ignored by every other platform, and by Facebook Page Stories.
+     * FirstComment is auto-posted as the first comment after publishing (Instagram, Facebook, YouTube, X). Ignored by every other platform, and by Facebook Page Stories. On X it is a reply to the post, at most 280 characters, and X bills it to your X app as a second post.
      */
     first_comment?: string;
     /**
@@ -1507,6 +1530,21 @@ export type CreateSavedReplyParams = {
     title: string;
 };
 
+export type CreateTwitterListRequest = {
+    /**
+     * At most 100 characters.
+     */
+    description?: string;
+    /**
+     * 1 to 25 characters.
+     */
+    name: string;
+    /**
+     * True to hide the List from everyone but its owner.
+     */
+    private?: boolean;
+};
+
 export type CreateWebhookRequest = {
     /**
      * Events is the list of event types to subscribe to.
@@ -1560,7 +1598,7 @@ export type CreatorInfoResponse = {
 export type DmAttachmentInput = {
     /**
      * Caption is text shown with this attachment instead of as a separate message.
-     * Supported on WhatsApp (not on audio) and Telegram; ignored on platforms whose
+     * Supported on WhatsApp (not on audio), Telegram and X; ignored on platforms whose
      * Send API has no caption, where an attachment is always a bare bubble.
      */
     caption?: string;
@@ -2521,6 +2559,10 @@ export type InboxConversation = {
      */
     capabilities: ConversationCapabilities;
     created_at: string;
+    /**
+     * Encrypted is true for an X conversation that X encrypts: read and answer it in X. It is false for every other conversation.
+     */
+    encrypted: boolean;
     id: string;
     last_message: string;
     last_message_at: string | null;
@@ -2680,7 +2722,7 @@ export type Interaction = {
      */
     content: Content;
     /**
-     * [optional] SocialAPI.ai conversation ID; set on Facebook, Instagram, WhatsApp and Telegram DMs that belong to a conversation
+     * [optional] SocialAPI.ai conversation ID; set on Facebook, Instagram, WhatsApp, Telegram and X DMs that belong to a conversation
      */
     conversation_id?: string;
     /**
@@ -2706,7 +2748,7 @@ export type Interaction = {
      */
     platform: Platform;
     /**
-     * [optional] Platform-native message id, byte-identical to the platform_id of the matching row from GET /v1/inbox/conversations/{conversation_id}/messages. Set on Instagram, Facebook and WhatsApp dm.received and dm.sent, on Telegram dm.received, and on Instagram and Facebook dm.postback, so a delivered event can be joined to a message from that endpoint: id is a SocialAPI.ai interaction id, which the messages endpoint does not return, so without this the two carry no field in common. Empty for dm.referral, which has no platform message id.
+     * [optional] Platform-native message id, byte-identical to the platform_id of the matching row from GET /v1/inbox/conversations/{conversation_id}/messages. Set on Instagram, Facebook, WhatsApp and X dm.received and dm.sent, on Telegram dm.received, and on Instagram and Facebook dm.postback, so a delivered event can be joined to a message from that endpoint: id is a SocialAPI.ai interaction id, which the messages endpoint does not return, so without this the two carry no field in common. Empty for dm.referral, which has no platform message id.
      */
     platform_id?: string;
     /**
@@ -2722,7 +2764,7 @@ export type Interaction = {
      */
     received_at: string;
     /**
-     * [platform: instagram, facebook, whatsapp] Non-nil for echo/sent DM events; nil for all other interaction types
+     * [platform: instagram, facebook, whatsapp, twitter] The person or account a sent DM went to. Set on dm.sent events, absent on the other interactions
      */
     recipient?: Author;
     /**
@@ -2939,6 +2981,10 @@ export type MediaConstraints = {
      * Largest document the platform accepts, in bytes.
      */
     max_document_size_bytes?: number;
+    /**
+     * Largest animated GIF the platform accepts, in bytes. Present when it differs from max_image_size_bytes.
+     */
+    max_gif_size_bytes?: number;
     /**
      * 0 = not supported
      */
@@ -3580,7 +3626,7 @@ export type Post = {
      */
     caption: string;
     /**
-     * [platform: instagram, facebook, tiktok, linkedin] Zero on other platforms
+     * [platform: instagram, facebook, tiktok, linkedin, twitter] Zero on other platforms
      */
     comments_count: number;
     /**
@@ -3588,15 +3634,15 @@ export type Post = {
      */
     id: string;
     /**
-     * [platform: instagram, facebook, tiktok, linkedin] Zero on other platforms
+     * [platform: instagram, facebook, tiktok, linkedin, twitter] Zero on other platforms
      */
     like_count: number;
     /**
-     * [platform: instagram, facebook, threads, tiktok, youtube] Empty on linkedin and google
+     * [platform: instagram, facebook, threads, tiktok, youtube, twitter] Empty on linkedin and google
      */
     media_type?: string;
     /**
-     * [platform: instagram, tiktok, youtube] Cover image or media URL; empty on facebook, threads, linkedin, google
+     * [platform: instagram, tiktok, youtube, twitter] Cover image or media URL; empty on facebook, threads, linkedin, google
      */
     media_url?: string;
     /**
@@ -3606,7 +3652,7 @@ export type Post = {
         [key: string]: unknown;
     };
     /**
-     * [platform: instagram, facebook, threads, tiktok, youtube, google, linkedin]
+     * [platform: instagram, facebook, threads, tiktok, youtube, google, linkedin, twitter]
      */
     permalink: string;
     /**
@@ -3622,7 +3668,7 @@ export type Post = {
      */
     settings?: PostSettings;
     /**
-     * [platform: facebook, linkedin] Zero on other platforms
+     * [platform: facebook, linkedin, twitter] Zero on other platforms. On X this counts the reposts
      */
     shares_count: number;
     /**
@@ -3695,6 +3741,10 @@ export type PostResponse = {
     queue_id: string | null;
     retry_count: number;
     scheduled_at?: string;
+    /**
+     * The posts that follow this one in its thread, in order. Absent when the post has no thread. Send the list back in segments to keep the thread as it is.
+     */
+    segments?: Array<SegmentResponse>;
     status: PostStatus;
     targets?: Array<PostTargetResponse>;
     text: string | null;
@@ -3823,6 +3873,10 @@ export type PostTargetMetricsResponse = {
     interactions?: number;
     likes: number;
     /**
+     * Clicks on links in the post.
+     */
+    link_clicks?: number;
+    /**
      * Actions taken on the account's profile after visiting it from the post. website_clicks, calls, directions, emails and texts break it down.
      */
     profile_actions?: number;
@@ -3852,6 +3906,10 @@ export type PostTargetMetricsResponse = {
      * Total time all viewers spent watching the video, in milliseconds.
      */
     total_watch_time_ms?: number;
+    /**
+     * Views of the video in the post. X counts the views of every post that contains the video.
+     */
+    video_views?: number;
     /**
      * Times the post was shown or played.
      */
@@ -3910,6 +3968,75 @@ export type PostTargetResponse = {
 export type PostTargetStatus = 'pending' | 'publishing' | 'published' | 'failed' | 'cancelled' | 'unpublished';
 
 export type PostVisibility = 'public' | 'private' | 'connections_only' | 'logged_in';
+
+export type PostWithAuthor = {
+    /**
+     * [always]
+     */
+    account_id: string;
+    /**
+     * Who wrote the post. When X does not send the author's profile, only id is set.
+     */
+    author: Author;
+    /**
+     * [always] Post text body; may be empty for media-only posts
+     */
+    caption: string;
+    /**
+     * [platform: instagram, facebook, tiktok, linkedin, twitter] Zero on other platforms
+     */
+    comments_count: number;
+    /**
+     * [always] Platform-native post/video/media ID
+     */
+    id: string;
+    /**
+     * [platform: instagram, facebook, tiktok, linkedin, twitter] Zero on other platforms
+     */
+    like_count: number;
+    /**
+     * [platform: instagram, facebook, threads, tiktok, youtube, twitter] Empty on linkedin and google
+     */
+    media_type?: string;
+    /**
+     * [platform: instagram, tiktok, youtube, twitter] Cover image or media URL; empty on facebook, threads, linkedin, google
+     */
+    media_url?: string;
+    /**
+     * [optional] Platform-specific keys; facebook sets "page_id" and "page_name"
+     */
+    metadata?: {
+        [key: string]: unknown;
+    };
+    /**
+     * [platform: instagram, facebook, threads, tiktok, youtube, google, linkedin, twitter]
+     */
+    permalink: string;
+    /**
+     * [always]
+     */
+    platform: Platform;
+    /**
+     * [platform: instagram, facebook] Every image and video on the post, carousel slides or album photos in order
+     */
+    platform_media?: Array<PlatformMediaItem>;
+    /**
+     * [platform: instagram, facebook] Settings the platform reports for the post
+     */
+    settings?: PostSettings;
+    /**
+     * [platform: facebook, linkedin, twitter] Zero on other platforms. On X this counts the reposts
+     */
+    shares_count: number;
+    /**
+     * [always]
+     */
+    timestamp: string;
+    /**
+     * [platform: youtube, tiktok, twitter] Zero on other platforms. On X this is the post's impressions
+     */
+    view_count: number;
+};
 
 export type PostsListResponse = {
     data: Array<PostResponse>;
@@ -4194,7 +4321,7 @@ export type SegmentRequest = {
     /**
      * Media is the ordered, agnostic media list. Each item is a url, a media_id,
      * or a platform_attachment_id; order and mixing are preserved. Supersedes media_ids.
-     * Currently ignored: X drops segment media, and Threads chaining is temporarily unavailable.
+     * Each post of an X thread takes the same media as a single X post: up to 20 photos, or one GIF or video.
      */
     media?: Array<MediaInput>;
     /**
@@ -4206,6 +4333,15 @@ export type SegmentRequest = {
     /**
      * Text is the post body for this segment. Required.
      */
+    text: string;
+};
+
+export type SegmentResponse = {
+    media?: Array<MediaInput>;
+    /**
+     * Deprecated: use media.
+     */
+    media_ids?: Array<string>;
     text: string;
 };
 
@@ -4439,7 +4575,7 @@ export type TargetRequest = {
      */
     board_id?: string;
     /**
-     * FirstComment overrides the post-level first comment for this target.
+     * FirstComment overrides the post-level first comment for this target. On X it is a reply to the post, and X bills it to your X app as a second post.
      */
     first_comment?: string;
     /**
@@ -4668,6 +4804,316 @@ export type TikTokSoundsResponse = {
     genre: string;
 };
 
+export type TwitterArticle = {
+    /**
+     * Send it to the publish endpoint.
+     */
+    id: string;
+    title: string;
+};
+
+export type TwitterArticleBlock = {
+    /**
+     * Extra block data, as X documents it: https://docs.x.com/x-api/articles/introduction
+     */
+    data?: {
+        [key: string]: unknown;
+    };
+    /**
+     * The parts of the text that refer to an entry of entities.
+     */
+    entity_ranges?: Array<TwitterArticleEntityRange>;
+    /**
+     * The parts of the text shown in bold, italic or strikethrough.
+     */
+    inline_style_ranges?: Array<TwitterArticleStyleRange>;
+    key?: string;
+    /**
+     * The text of the block.
+     */
+    text: string;
+    /**
+     * atomic is a block that holds an entity, such as an image or a divider, instead of text.
+     */
+    type: TwitterArticleBlockType;
+};
+
+export type TwitterArticleBlockType = 'unstyled' | 'header-one' | 'header-two' | 'unordered-list-item' | 'ordered-list-item' | 'blockquote' | 'atomic';
+
+export type TwitterArticleContent = {
+    /**
+     * The paragraphs, headings, lists and quotes, in order. At least one.
+     */
+    blocks: Array<TwitterArticleBlock>;
+    /**
+     * What the text refers to: links, embedded posts, images, dividers, code. A block points at one with entity_ranges. Omit it for plain text.
+     */
+    entities?: Array<TwitterArticleEntity>;
+};
+
+export type TwitterArticleCover = {
+    /**
+     * The category the image was uploaded with.
+     */
+    media_category?: string;
+    /**
+     * The ID of the image at X.
+     */
+    media_id: string;
+};
+
+export type TwitterArticleDraft = {
+    /**
+     * The body of the Article.
+     */
+    content_state: TwitterArticleContent;
+    /**
+     * The cover image, already uploaded to X.
+     */
+    cover_media?: TwitterArticleCover;
+    /**
+     * The title of the Article.
+     */
+    title: string;
+};
+
+export type TwitterArticleEntity = {
+    /**
+     * The key the blocks refer to.
+     */
+    key: unknown;
+    /**
+     * The entity, as X documents it: https://docs.x.com/x-api/articles/introduction
+     */
+    value: {
+        [key: string]: unknown;
+    };
+};
+
+export type TwitterArticleEntityRange = {
+    /**
+     * The key of the entry in entities.
+     */
+    key: unknown;
+    length: number;
+    /**
+     * Where the part starts, counted from 0.
+     */
+    offset: number;
+};
+
+export type TwitterArticleResponse = {
+    data: TwitterArticle;
+};
+
+export type TwitterArticleStyle = 'bold' | 'italic' | 'strikethrough';
+
+export type TwitterArticleStyleRange = {
+    length: number;
+    /**
+     * Where the part starts, counted from 0.
+     */
+    offset: number;
+    style: TwitterArticleStyle;
+};
+
+export type TwitterBookmarkFolder = {
+    id: string;
+    name: string;
+};
+
+export type TwitterBookmarkFolderListResponse = {
+    data: Array<TwitterBookmarkFolder>;
+    pagination: PaginationInfo;
+};
+
+export type TwitterCommunity = {
+    /**
+     * Who can read the Community, in X's words.
+     */
+    access?: string;
+    created_at?: string;
+    description?: string;
+    id: string;
+    /**
+     * Who can join it, in X's words.
+     */
+    join_policy?: string;
+    member_count: number;
+    name: string;
+};
+
+export type TwitterCommunityListResponse = {
+    data: Array<TwitterCommunity>;
+    pagination: PaginationInfo;
+};
+
+export type TwitterCommunityResponse = {
+    data: TwitterCommunity;
+};
+
+export type TwitterList = {
+    created_at?: string;
+    description: string;
+    follower_count: number;
+    id: string;
+    member_count: number;
+    name: string;
+    /**
+     * The X user who owns the List. When X does not send the owner's profile, only id is set.
+     */
+    owner: Author;
+    /**
+     * True when only the owner can see the List.
+     */
+    private: boolean;
+};
+
+export type TwitterListsResponse = {
+    data: Array<TwitterList>;
+    pagination: PaginationInfo;
+};
+
+export type TwitterNewsListResponse = {
+    data: Array<TwitterNewsStory>;
+    pagination: PaginationInfo;
+};
+
+export type TwitterNewsStory = {
+    category?: string;
+    /**
+     * X's notice about how the story was written. Show it with the story.
+     */
+    disclaimer?: string;
+    /**
+     * One sentence that introduces the story.
+     */
+    hook?: string;
+    id: string;
+    /**
+     * The posts the story is about.
+     */
+    post_ids: Array<string>;
+    summary?: string;
+    title: string;
+    updated_at?: string;
+};
+
+export type TwitterPostCount = {
+    end: string;
+    post_count: number;
+    start: string;
+};
+
+export type TwitterPostCountsResponse = {
+    /**
+     * One entry per minute, hour or day.
+     */
+    data: Array<TwitterPostCount>;
+    /**
+     * Send it as cursor for the next page. Missing on the last page.
+     */
+    next_cursor?: string;
+    /**
+     * The posts counted on this page.
+     */
+    total_post_count: number;
+};
+
+export type TwitterPostId = {
+    id: string;
+};
+
+export type TwitterPostIdListResponse = {
+    data: Array<TwitterPostId>;
+    pagination: PaginationInfo;
+};
+
+export type TwitterPostListResponse = {
+    data: Array<PostWithAuthor>;
+    pagination: PaginationInfo;
+};
+
+export type TwitterPostResponse = {
+    data: PostWithAuthor;
+};
+
+export type TwitterPublishedArticle = {
+    permalink: string;
+    post_id: string;
+};
+
+export type TwitterPublishedArticleResponse = {
+    data: TwitterPublishedArticle;
+};
+
+export type TwitterRepostRequest = {
+    /**
+     * The ID of the post on X.
+     */
+    post_id: string;
+};
+
+export type TwitterSpace = {
+    created_at?: string;
+    /**
+     * The X user who created the Space. When X does not send the creator's profile, only id is set.
+     */
+    creator: Author;
+    ended_at?: string;
+    id: string;
+    is_ticketed: boolean;
+    /**
+     * Language code of the Space. Absent when X sends none.
+     */
+    lang?: string;
+    participant_count: number;
+    scheduled_start?: string;
+    started_at?: string;
+    /**
+     * live or scheduled.
+     */
+    state: string;
+    subscriber_count: number;
+    title: string;
+    updated_at?: string;
+};
+
+export type TwitterSpaceListResponse = {
+    data: Array<TwitterSpace>;
+    pagination: PaginationInfo;
+};
+
+export type TwitterTrend = {
+    name: string;
+    /**
+     * Posts in the last 24 hours. X gives it from 1,000 posts.
+     */
+    post_count?: number;
+};
+
+export type TwitterTrendListResponse = {
+    data: Array<TwitterTrend>;
+    pagination: PaginationInfo;
+};
+
+export type TwitterUserIdRequest = {
+    user_id: string;
+};
+
+export type TwitterUserListResponse = {
+    data: Array<Author>;
+    pagination: PaginationInfo;
+};
+
+export type TwitterUserLookupResponse = {
+    data: Array<Author>;
+    /**
+     * The IDs or usernames X returned no user for.
+     */
+    not_found: Array<string>;
+};
+
 export type UnpublishRequest = {
     /**
      * AccountID optionally scopes the unpublish to a single platform target.
@@ -4677,13 +5123,17 @@ export type UnpublishRequest = {
 
 export type UpdateAccountPermissionsRequest = {
     /**
-     * Permissions replaces the account's permissions. Required unless post_series_enabled is sent. Send null to give the account every permission, including ones added later. An empty list is rejected. Removing a permission immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers; posts published through SocialAPI.ai are kept. Valid values: posts.read, posts.write, comments.read, comments.write, messages.read, messages.write, reviews.read, reviews.write, analytics.read.
+     * Permissions replaces the account's permissions. Required unless post_series_enabled or realtime_events_enabled is sent. Send null to give the account every permission, including ones added later. An empty list is rejected. Removing a permission immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers; posts published through SocialAPI.ai are kept. Valid values: posts.read, posts.write, comments.read, comments.write, messages.read, messages.write, reviews.read, reviews.write, analytics.read.
      */
     permissions?: Array<string> | null;
     /**
      * PostSeriesEnabled turns daily post analytics history on or off for an X account. Off by default. X bills these post reads to your own X app. X accounts only.
      */
     post_series_enabled?: boolean;
+    /**
+     * RealtimeEventsEnabled turns real-time events on or off for an X account. Off by default. X bills your own X app $0.005 per reply, mention, quote or repost and $0.010 per direct message received. Turning it on needs the Bearer Token of that app saved in your X credentials. X accounts only.
+     */
+    realtime_events_enabled?: boolean;
 };
 
 export type UpdateAutomationParams = {
@@ -4805,7 +5255,7 @@ export type UpdatePostRequest = {
      */
     targets?: Array<TargetRequest>;
     /**
-     * Text replaces the post body. Only for draft/scheduled/failed posts.
+     * Text replaces the post body. On a published post it changes the live text where the platform allows it: Google Business Profile, Facebook Page posts and X.
      */
     text?: string;
     /**
@@ -4828,7 +5278,7 @@ export type UpdatePostResponse = {
      */
     media_ids?: Array<string>;
     /**
-     * Accounts whose live post kept its published text because the platform does not allow editing it, for example Instagram captions or Facebook Reels. Absent when every live target was edited.
+     * Accounts whose live post kept its published text because the platform does not allow editing it, for example Instagram captions, Facebook Reels, or an X post published more than 30 minutes ago. Absent when every live target was edited.
      */
     not_updated_account_ids?: Array<string>;
     published_at?: string;
@@ -4838,6 +5288,10 @@ export type UpdatePostResponse = {
     queue_id: string | null;
     retry_count: number;
     scheduled_at?: string;
+    /**
+     * The posts that follow this one in its thread, in order. Absent when the post has no thread. Send the list back in segments to keep the thread as it is.
+     */
+    segments?: Array<SegmentResponse>;
     status: PostStatus;
     targets?: Array<PostTargetResponse>;
     text: string | null;
@@ -4928,6 +5382,21 @@ export type UpdateSavedReplyParams = {
      * New title, 1 to 100 characters.
      */
     title?: string;
+};
+
+export type UpdateTwitterListRequest = {
+    /**
+     * At most 100 characters.
+     */
+    description?: string;
+    /**
+     * 1 to 25 characters.
+     */
+    name?: string;
+    /**
+     * True to hide the List from everyone but its owner.
+     */
+    private?: boolean;
 };
 
 export type UpdateWebhookRequest = {
@@ -5160,7 +5629,7 @@ export type WebhookEventInfo = {
     event: string;
 };
 
-export type WebhookEventType = 'post.scheduled' | 'post.published' | 'post.failed' | 'post.partial' | 'post.updated' | 'post.deleted' | 'post.unpublished' | 'post.retried' | 'comment.received' | 'dm.received' | 'dm.sent' | 'dm.referral' | 'dm.postback' | 'dm.deleted' | 'dm.status.sent' | 'dm.status.delivered' | 'dm.status.read' | 'dm.status.failed' | 'review.received' | 'review.updated' | 'mention.received' | 'account.connected' | 'account.disconnected' | 'account.updated' | 'page.removed' | 'ads.lead.created' | 'ads.review_status.changed';
+export type WebhookEventType = 'post.scheduled' | 'post.published' | 'post.failed' | 'post.partial' | 'post.updated' | 'post.deleted' | 'post.unpublished' | 'post.retried' | 'comment.received' | 'dm.received' | 'dm.sent' | 'dm.referral' | 'dm.postback' | 'dm.deleted' | 'dm.status.sent' | 'dm.status.delivered' | 'dm.status.read' | 'dm.status.failed' | 'review.received' | 'review.updated' | 'mention.received' | 'repost.received' | 'account.connected' | 'account.disconnected' | 'account.updated' | 'page.removed' | 'ads.lead.created' | 'ads.review_status.changed';
 
 export type WebhookStats = {
     last_24h: DeliveryStatBucket;
@@ -5604,7 +6073,7 @@ export type ConnectAccountData = {
 
 export type ConnectAccountErrors = {
     /**
-     * Missing platform, unsupported platform, invalid permissions (validation.permissions_empty, validation.permission_unknown), or invalid manager_email (validation.field_invalid)
+     * Missing platform, unsupported platform, invalid permissions (validation.permissions_empty, validation.permission_unknown), invalid extra_permissions (validation.extra_permission_unknown, validation.extra_permissions_unsupported), or invalid manager_email (validation.field_invalid)
      */
     400: ErrorResponse;
     /**
@@ -5735,7 +6204,7 @@ export type DisconnectAccountResponse = DisconnectAccountResponses[keyof Disconn
 
 export type UpdateAccountPermissionsData = {
     /**
-     * New permissions, post_series_enabled, or both
+     * New permissions, post_series_enabled, realtime_events_enabled, or several of them
      */
     body: UpdateAccountPermissionsRequest;
     path: {
@@ -5750,7 +6219,7 @@ export type UpdateAccountPermissionsData = {
 
 export type UpdateAccountPermissionsErrors = {
     /**
-     * Invalid body, neither permissions nor post_series_enabled sent, empty list, unknown permission, or post_series_enabled on a non-X account (validation.body_invalid, validation.field_required, validation.permissions_empty, validation.permission_unknown, validation.post_series_unsupported)
+     * Invalid body, no field sent, empty list, unknown permission, a switch turned on for a non-X account, realtime_events_enabled without a valid saved Bearer Token, or X refused the events (validation.body_invalid, validation.field_required, validation.permissions_empty, validation.permission_unknown, validation.post_series_unsupported, validation.realtime_events_unsupported, byok.bearer_token_missing, byok.bearer_token_refused, platform.twitter.webhook_check_failed, platform.twitter.realtime_refused)
      */
     400: ErrorResponse;
     /**
@@ -5758,13 +6227,25 @@ export type UpdateAccountPermissionsErrors = {
      */
     401: ErrorResponse;
     /**
-     * The key's scopes do not include accounts:manage
+     * Your X app is out of credits or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The key's scopes do not include accounts:manage, or realtime_events_enabled needs comments.read or messages.read (account.permission_missing)
      */
     403: ErrorResponse;
     /**
      * Account not found
      */
     404: ErrorResponse;
+    /**
+     * Your X app has reached a limit of X or already has this subscription. With resource.conflict, another request is changing the account: try again in a moment (platform.twitter.subscription_limit, platform.twitter.subscription_exists, platform.twitter.webhook_limit, resource.conflict)
+     */
+    409: ErrorResponse;
+    /**
+     * X did not answer. Retry later (platform.twitter.unavailable)
+     */
+    503: ErrorResponse;
 };
 
 export type UpdateAccountPermissionsError = UpdateAccountPermissionsErrors[keyof UpdateAccountPermissionsErrors];
@@ -8656,6 +9137,10 @@ export type ListMentionsData = {
          */
         since?: string;
         /**
+         * X only. Returns only mentions newer than this one. Takes a mention id (sapi_mnt_) or an X post id, and overrides since
+         */
+        since_id?: string;
+        /**
          * Maximum number of results to return (1-100, default 20)
          */
         limit?: number;
@@ -9772,13 +10257,17 @@ export type ReplyToCommentData = {
 
 export type ReplyToCommentErrors = {
     /**
-     * Missing required fields, an invalid attachment (validation.attachment_invalid), or an attachment on a platform whose comment replies take text only (validation.attachment_unsupported)
+     * Missing required fields, an invalid attachment (validation.attachment_invalid, validation.attachment_too_large), an image that could not be downloaded (validation.attachment_unreachable), or an attachment on a platform whose comment replies take text only (validation.attachment_unsupported)
      */
     400: ErrorResponse;
     /**
      * Invalid or missing API key
      */
     401: ErrorResponse;
+    /**
+     * X does not accept a reply to this comment (platform.twitter.reply_restricted), or the X account needs a reconnect before it can send images (platform.twitter.media_permission_missing)
+     */
+    403: ErrorResponse;
     /**
      * Account not found
      */
@@ -10124,11 +10613,11 @@ export type SendPrivateReplyErrors = {
      */
     401: ErrorResponse;
     /**
-     * The key's scopes do not include inbox:write, or the account lacks the messages.write permission (account.permission_missing)
+     * The key's scopes do not include inbox:write, the account lacks the messages.write permission (account.permission_missing), or X refused the message (platform.twitter.dm_recipient_not_accepting and other platform.twitter.dm_ codes)
      */
     403: ErrorResponse;
     /**
-     * Account not found
+     * Account or comment not found
      */
     404: ErrorResponse;
     /**
@@ -10416,7 +10905,7 @@ export type SendMessageData = {
 
 export type SendMessageErrors = {
     /**
-     * Invalid request body, missing required fields, a text_format this platform does not take (validation.text_format_unsupported: send plain), or messaging window closed (platform.instagram.window_closed / platform.facebook.window_closed: the recipient must message you first to reopen the 24-hour window). After the platform refuses a thread for a closed window, later untagged sends on it fail with the same code, at no credit cost, until the recipient messages you again. messaging.human_agent_window_closed: message_tag was sent after the human agent window closed, so the person must message you first. validation.voice_note_invalid: the recording is unreadable, longer than 5 minutes or larger than 25 MB. Send a shorter or re-recorded file.
+     * Invalid request body, missing required fields, a text_format this platform does not take (validation.text_format_unsupported: send plain), or messaging window closed (platform.instagram.window_closed / platform.facebook.window_closed: the recipient must message you first to reopen the 24-hour window). After the platform refuses a thread for a closed window, later untagged sends on it fail with the same code, at no credit cost, until the recipient messages you again. messaging.human_agent_window_closed: message_tag was sent after the human agent window closed, so the person must message you first. validation.voice_note_invalid: the recording is unreadable, longer than 5 minutes or larger than 25 MB. Send a shorter or re-recorded file. validation.attachment_unsupported: the platform does not take this type or size of attachment. The conversation's capabilities.attachments lists what it takes.
      */
     400: ErrorResponse;
     /**
@@ -10424,7 +10913,7 @@ export type SendMessageErrors = {
      */
     401: ErrorResponse;
     /**
-     * Platform rejected the request (e.g. platform.instagram.permission_denied), or account requires reconnection (account.reconnection_required), or message_tag was sent but human agent tagging is not enabled for your account (messaging.tag_not_enabled): contact support to request it.
+     * Platform rejected the request (e.g. platform.instagram.permission_denied), or account requires reconnection (account.reconnection_required), or message_tag was sent but human agent tagging is not enabled for your account (messaging.tag_not_enabled): contact support to request it. platform.twitter.chat_encrypted: X encrypts this chat, so read and answer it in X. platform.twitter.insufficient_scope: this X account was connected without permission to upload media. Reconnect it to send images, GIFs and videos. Text messages keep working.
      */
     403: ErrorResponse;
     /**
@@ -10432,7 +10921,7 @@ export type SendMessageErrors = {
      */
     404: ErrorResponse;
     /**
-     * The platform could not fetch or accept an attachment (platform.instagram.attachment_failed, platform.facebook.attachment_failed, platform.telegram.attachment_failed, platform.zalo.attachment_failed): check that the URL is publicly reachable and the file type and size are supported. messaging.tag_not_supported: message_tag is not HUMAN_AGENT, or this account does not accept message tags; send without message_tag.
+     * The platform could not fetch or accept an attachment (platform.instagram.attachment_failed, platform.facebook.attachment_failed, platform.telegram.attachment_failed, platform.twitter.attachment_failed, platform.zalo.attachment_failed): check that the URL is publicly reachable and the file type and size are supported. messaging.tag_not_supported: message_tag is not HUMAN_AGENT, or this account does not accept message tags; send without message_tag.
      */
     422: ErrorResponse;
     /**
@@ -10443,6 +10932,10 @@ export type SendMessageErrors = {
      * Platform does not support sending DMs
      */
     501: ErrorResponse;
+    /**
+     * The platform is unavailable, or X took too long to process the attachment (platform.twitter.media_processing_timeout). After that code the message was not sent: send it again, or use a smaller file.
+     */
+    503: ErrorResponse;
 };
 
 export type SendMessageError = SendMessageErrors[keyof SendMessageErrors];
@@ -13797,6 +14290,2659 @@ export type ListTiktokSoundGenresResponses = {
 
 export type ListTiktokSoundGenresResponse = ListTiktokSoundGenresResponses[keyof ListTiktokSoundGenresResponses];
 
+export type CreateTwitterArticleData = {
+    /**
+     * The Article
+     */
+    body: TwitterArticleDraft;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/platforms/twitter/accounts/{account_id}/articles';
+};
+
+export type CreateTwitterArticleErrors = {
+    /**
+     * Invalid parameter, or an account that is not an X account
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left or reached its spending limit
+     */
+    402: ErrorResponse;
+    /**
+     * The account was connected without the posts.write permission, or it has no paid X subscription (platform.twitter.subscription_required)
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account
+     */
+    404: ErrorResponse;
+    /**
+     * X's limit of 10 Article requests per account per 24 hours is reached. The Retry-After header says how many seconds to wait when X names it
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X did not answer or is unavailable. Try again later
+     */
+    503: ErrorResponse;
+};
+
+export type CreateTwitterArticleError = CreateTwitterArticleErrors[keyof CreateTwitterArticleErrors];
+
+export type CreateTwitterArticleResponses = {
+    /**
+     * Draft created
+     */
+    201: TwitterArticleResponse;
+};
+
+export type CreateTwitterArticleResponse = CreateTwitterArticleResponses[keyof CreateTwitterArticleResponses];
+
+export type PublishTwitterArticleData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+        /**
+         * The ID of the Article draft
+         */
+        article_id: string;
+    };
+    query?: never;
+    url: '/platforms/twitter/accounts/{account_id}/articles/{article_id}/publish';
+};
+
+export type PublishTwitterArticleErrors = {
+    /**
+     * Invalid parameter, or an account that is not an X account
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left or reached its spending limit
+     */
+    402: ErrorResponse;
+    /**
+     * The account was connected without the posts.write permission, or it has no paid X subscription (platform.twitter.subscription_required)
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account, or no such Article draft on X
+     */
+    404: ErrorResponse;
+    /**
+     * X's limit of 10 Article requests per account per 24 hours is reached. The Retry-After header says how many seconds to wait when X names it
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X did not answer or is unavailable. Try again later
+     */
+    503: ErrorResponse;
+};
+
+export type PublishTwitterArticleError = PublishTwitterArticleErrors[keyof PublishTwitterArticleErrors];
+
+export type PublishTwitterArticleResponses = {
+    /**
+     * Article published
+     */
+    200: TwitterPublishedArticleResponse;
+};
+
+export type PublishTwitterArticleResponse = PublishTwitterArticleResponses[keyof PublishTwitterArticleResponses];
+
+export type ListTwitterBookmarkFoldersData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+    };
+    query?: {
+        /**
+         * Page size, 1 to 100, default 10
+         */
+        limit?: number;
+        /**
+         * next_cursor from the previous page
+         */
+        cursor?: string;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/bookmark-folders';
+};
+
+export type ListTwitterBookmarkFoldersErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the bookmarks extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account
+     */
+    404: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type ListTwitterBookmarkFoldersError = ListTwitterBookmarkFoldersErrors[keyof ListTwitterBookmarkFoldersErrors];
+
+export type ListTwitterBookmarkFoldersResponses = {
+    /**
+     * OK
+     */
+    200: TwitterBookmarkFolderListResponse;
+};
+
+export type ListTwitterBookmarkFoldersResponse = ListTwitterBookmarkFoldersResponses[keyof ListTwitterBookmarkFoldersResponses];
+
+export type ListTwitterBookmarkFolderPostsData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+        /**
+         * Bookmark folder ID, from the list of bookmark folders
+         */
+        folder_id: string;
+    };
+    query?: {
+        /**
+         * Page size, 1 to 100, default 10
+         */
+        limit?: number;
+        /**
+         * next_cursor from the previous page
+         */
+        cursor?: string;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/bookmark-folders/{folder_id}/posts';
+};
+
+export type ListTwitterBookmarkFolderPostsErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the bookmarks extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account or folder
+     */
+    404: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type ListTwitterBookmarkFolderPostsError = ListTwitterBookmarkFolderPostsErrors[keyof ListTwitterBookmarkFolderPostsErrors];
+
+export type ListTwitterBookmarkFolderPostsResponses = {
+    /**
+     * OK
+     */
+    200: TwitterPostIdListResponse;
+};
+
+export type ListTwitterBookmarkFolderPostsResponse = ListTwitterBookmarkFolderPostsResponses[keyof ListTwitterBookmarkFolderPostsResponses];
+
+export type ListTwitterBookmarksData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+    };
+    query?: {
+        /**
+         * Page size, 1 to 100, default 10
+         */
+        limit?: number;
+        /**
+         * next_cursor from the previous page
+         */
+        cursor?: string;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/bookmarks';
+};
+
+export type ListTwitterBookmarksErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the bookmarks extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account
+     */
+    404: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type ListTwitterBookmarksError = ListTwitterBookmarksErrors[keyof ListTwitterBookmarksErrors];
+
+export type ListTwitterBookmarksResponses = {
+    /**
+     * OK
+     */
+    200: TwitterPostListResponse;
+};
+
+export type ListTwitterBookmarksResponse = ListTwitterBookmarksResponses[keyof ListTwitterBookmarksResponses];
+
+export type AddTwitterBookmarkData = {
+    /**
+     * Post to bookmark
+     */
+    body: AddTwitterBookmarkRequest;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/platforms/twitter/accounts/{account_id}/bookmarks';
+};
+
+export type AddTwitterBookmarkErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the bookmarks extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account, post or folder
+     */
+    404: ErrorResponse;
+    /**
+     * X accepted the request but did not make the change (platform.twitter.not_applied)
+     */
+    422: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type AddTwitterBookmarkError = AddTwitterBookmarkErrors[keyof AddTwitterBookmarkErrors];
+
+export type AddTwitterBookmarkResponses = {
+    /**
+     * OK
+     */
+    200: SuccessResponse;
+};
+
+export type AddTwitterBookmarkResponse = AddTwitterBookmarkResponses[keyof AddTwitterBookmarkResponses];
+
+export type RemoveTwitterBookmarkData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+        /**
+         * X post ID
+         */
+        post_id: string;
+    };
+    query?: never;
+    url: '/platforms/twitter/accounts/{account_id}/bookmarks/{post_id}';
+};
+
+export type RemoveTwitterBookmarkErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the bookmarks extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account or post
+     */
+    404: ErrorResponse;
+    /**
+     * X accepted the request but did not make the change (platform.twitter.not_applied)
+     */
+    422: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type RemoveTwitterBookmarkError = RemoveTwitterBookmarkErrors[keyof RemoveTwitterBookmarkErrors];
+
+export type RemoveTwitterBookmarkResponses = {
+    /**
+     * OK
+     */
+    200: SuccessResponse;
+};
+
+export type RemoveTwitterBookmarkResponse = RemoveTwitterBookmarkResponses[keyof RemoveTwitterBookmarkResponses];
+
+export type GetTwitterCommunityData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+        /**
+         * The ID of the Community on X
+         */
+        community_id: string;
+    };
+    query?: never;
+    url: '/platforms/twitter/accounts/{account_id}/communities/{community_id}';
+};
+
+export type GetTwitterCommunityErrors = {
+    /**
+     * Invalid parameter, or an account that is not an X account
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left or reached its spending limit
+     */
+    402: ErrorResponse;
+    /**
+     * The account was connected without the posts.read permission, or without the lists extra permission (account.extra_permission_missing)
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account, or no such Community on X
+     */
+    404: ErrorResponse;
+    /**
+     * X's rate limit is reached. The Retry-After header says how many seconds to wait when X names it
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X did not answer or is unavailable. Try again later
+     */
+    503: ErrorResponse;
+};
+
+export type GetTwitterCommunityError = GetTwitterCommunityErrors[keyof GetTwitterCommunityErrors];
+
+export type GetTwitterCommunityResponses = {
+    /**
+     * OK
+     */
+    200: TwitterCommunityResponse;
+};
+
+export type GetTwitterCommunityResponse = GetTwitterCommunityResponses[keyof GetTwitterCommunityResponses];
+
+export type ListTwitterFollowersData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+    };
+    query?: {
+        /**
+         * Page size, 1 to 100, default 10
+         */
+        limit?: number;
+        /**
+         * next_cursor from the previous page
+         */
+        cursor?: string;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/followers';
+};
+
+export type ListTwitterFollowersErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the followers extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account
+     */
+    404: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type ListTwitterFollowersError = ListTwitterFollowersErrors[keyof ListTwitterFollowersErrors];
+
+export type ListTwitterFollowersResponses = {
+    /**
+     * OK
+     */
+    200: TwitterUserListResponse;
+};
+
+export type ListTwitterFollowersResponse = ListTwitterFollowersResponses[keyof ListTwitterFollowersResponses];
+
+export type ListTwitterFollowingData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+    };
+    query?: {
+        /**
+         * Page size, 1 to 100, default 10
+         */
+        limit?: number;
+        /**
+         * next_cursor from the previous page
+         */
+        cursor?: string;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/following';
+};
+
+export type ListTwitterFollowingErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the followers extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account
+     */
+    404: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type ListTwitterFollowingError = ListTwitterFollowingErrors[keyof ListTwitterFollowingErrors];
+
+export type ListTwitterFollowingResponses = {
+    /**
+     * OK
+     */
+    200: TwitterUserListResponse;
+};
+
+export type ListTwitterFollowingResponse = ListTwitterFollowingResponses[keyof ListTwitterFollowingResponses];
+
+export type ListTwitterLikedPostsData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+    };
+    query?: {
+        /**
+         * Page size, 5 to 100, default 10
+         */
+        limit?: number;
+        /**
+         * next_cursor from the previous page
+         */
+        cursor?: string;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/liked-posts';
+};
+
+export type ListTwitterLikedPostsErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the likes extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account
+     */
+    404: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type ListTwitterLikedPostsError = ListTwitterLikedPostsErrors[keyof ListTwitterLikedPostsErrors];
+
+export type ListTwitterLikedPostsResponses = {
+    /**
+     * OK
+     */
+    200: TwitterPostListResponse;
+};
+
+export type ListTwitterLikedPostsResponse = ListTwitterLikedPostsResponses[keyof ListTwitterLikedPostsResponses];
+
+export type ListTwitterListsData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+    };
+    query?: {
+        /**
+         * Page size, 1 to 100, default 10
+         */
+        limit?: number;
+        /**
+         * next_cursor from the previous page
+         */
+        cursor?: string;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/lists';
+};
+
+export type ListTwitterListsErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the lists extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account
+     */
+    404: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type ListTwitterListsError = ListTwitterListsErrors[keyof ListTwitterListsErrors];
+
+export type ListTwitterListsResponses = {
+    /**
+     * OK
+     */
+    200: TwitterListsResponse;
+};
+
+export type ListTwitterListsResponse = ListTwitterListsResponses[keyof ListTwitterListsResponses];
+
+export type CreateTwitterListData = {
+    /**
+     * List to create
+     */
+    body: CreateTwitterListRequest;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/platforms/twitter/accounts/{account_id}/lists';
+};
+
+export type CreateTwitterListErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the lists extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account
+     */
+    404: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type CreateTwitterListError = CreateTwitterListErrors[keyof CreateTwitterListErrors];
+
+export type CreateTwitterListResponses = {
+    /**
+     * Created
+     */
+    201: TwitterList;
+};
+
+export type CreateTwitterListResponse = CreateTwitterListResponses[keyof CreateTwitterListResponses];
+
+export type DeleteTwitterListData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+        /**
+         * X List ID
+         */
+        list_id: string;
+    };
+    query?: never;
+    url: '/platforms/twitter/accounts/{account_id}/lists/{list_id}';
+};
+
+export type DeleteTwitterListErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the lists extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account or List
+     */
+    404: ErrorResponse;
+    /**
+     * X accepted the request but did not make the change (platform.twitter.not_applied)
+     */
+    422: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type DeleteTwitterListError = DeleteTwitterListErrors[keyof DeleteTwitterListErrors];
+
+export type DeleteTwitterListResponses = {
+    /**
+     * OK
+     */
+    200: SuccessResponse;
+};
+
+export type DeleteTwitterListResponse = DeleteTwitterListResponses[keyof DeleteTwitterListResponses];
+
+export type GetTwitterListData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+        /**
+         * X List ID
+         */
+        list_id: string;
+    };
+    query?: never;
+    url: '/platforms/twitter/accounts/{account_id}/lists/{list_id}';
+};
+
+export type GetTwitterListErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the lists extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account or List
+     */
+    404: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type GetTwitterListError = GetTwitterListErrors[keyof GetTwitterListErrors];
+
+export type GetTwitterListResponses = {
+    /**
+     * OK
+     */
+    200: TwitterList;
+};
+
+export type GetTwitterListResponse = GetTwitterListResponses[keyof GetTwitterListResponses];
+
+export type UpdateTwitterListData = {
+    /**
+     * Fields to change
+     */
+    body: UpdateTwitterListRequest;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+        /**
+         * X List ID
+         */
+        list_id: string;
+    };
+    query?: never;
+    url: '/platforms/twitter/accounts/{account_id}/lists/{list_id}';
+};
+
+export type UpdateTwitterListErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the lists extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account or List
+     */
+    404: ErrorResponse;
+    /**
+     * X accepted the request but did not make the change (platform.twitter.not_applied)
+     */
+    422: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type UpdateTwitterListError = UpdateTwitterListErrors[keyof UpdateTwitterListErrors];
+
+export type UpdateTwitterListResponses = {
+    /**
+     * OK
+     */
+    200: SuccessResponse;
+};
+
+export type UpdateTwitterListResponse = UpdateTwitterListResponses[keyof UpdateTwitterListResponses];
+
+export type ListTwitterListMembersData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+        /**
+         * X List ID
+         */
+        list_id: string;
+    };
+    query?: {
+        /**
+         * Page size, 1 to 100, default 10
+         */
+        limit?: number;
+        /**
+         * next_cursor from the previous page
+         */
+        cursor?: string;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/lists/{list_id}/members';
+};
+
+export type ListTwitterListMembersErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the lists extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account or List
+     */
+    404: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type ListTwitterListMembersError = ListTwitterListMembersErrors[keyof ListTwitterListMembersErrors];
+
+export type ListTwitterListMembersResponses = {
+    /**
+     * OK
+     */
+    200: TwitterUserListResponse;
+};
+
+export type ListTwitterListMembersResponse = ListTwitterListMembersResponses[keyof ListTwitterListMembersResponses];
+
+export type AddTwitterListMemberData = {
+    /**
+     * User to add
+     */
+    body: TwitterUserIdRequest;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+        /**
+         * X List ID
+         */
+        list_id: string;
+    };
+    query?: never;
+    url: '/platforms/twitter/accounts/{account_id}/lists/{list_id}/members';
+};
+
+export type AddTwitterListMemberErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the lists extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account, List or user
+     */
+    404: ErrorResponse;
+    /**
+     * X accepted the request but did not make the change (platform.twitter.not_applied)
+     */
+    422: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type AddTwitterListMemberError = AddTwitterListMemberErrors[keyof AddTwitterListMemberErrors];
+
+export type AddTwitterListMemberResponses = {
+    /**
+     * OK
+     */
+    200: SuccessResponse;
+};
+
+export type AddTwitterListMemberResponse = AddTwitterListMemberResponses[keyof AddTwitterListMemberResponses];
+
+export type RemoveTwitterListMemberData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+        /**
+         * X List ID
+         */
+        list_id: string;
+        /**
+         * X user ID
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/platforms/twitter/accounts/{account_id}/lists/{list_id}/members/{user_id}';
+};
+
+export type RemoveTwitterListMemberErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the lists extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account, List or user
+     */
+    404: ErrorResponse;
+    /**
+     * X accepted the request but did not make the change (platform.twitter.not_applied)
+     */
+    422: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type RemoveTwitterListMemberError = RemoveTwitterListMemberErrors[keyof RemoveTwitterListMemberErrors];
+
+export type RemoveTwitterListMemberResponses = {
+    /**
+     * OK
+     */
+    200: SuccessResponse;
+};
+
+export type RemoveTwitterListMemberResponse = RemoveTwitterListMemberResponses[keyof RemoveTwitterListMemberResponses];
+
+export type ListTwitterListPostsData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+        /**
+         * X List ID
+         */
+        list_id: string;
+    };
+    query?: {
+        /**
+         * Page size, 1 to 100, default 10
+         */
+        limit?: number;
+        /**
+         * next_cursor from the previous page
+         */
+        cursor?: string;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/lists/{list_id}/posts';
+};
+
+export type ListTwitterListPostsErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the lists extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account or List
+     */
+    404: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type ListTwitterListPostsError = ListTwitterListPostsErrors[keyof ListTwitterListPostsErrors];
+
+export type ListTwitterListPostsResponses = {
+    /**
+     * OK
+     */
+    200: TwitterPostListResponse;
+};
+
+export type ListTwitterListPostsResponse = ListTwitterListPostsResponses[keyof ListTwitterListPostsResponses];
+
+export type ListTwitterMutesData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+    };
+    query?: {
+        /**
+         * Page size, 1 to 100, default 10
+         */
+        limit?: number;
+        /**
+         * next_cursor from the previous page
+         */
+        cursor?: string;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/mutes';
+};
+
+export type ListTwitterMutesErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the mutes extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account
+     */
+    404: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type ListTwitterMutesError = ListTwitterMutesErrors[keyof ListTwitterMutesErrors];
+
+export type ListTwitterMutesResponses = {
+    /**
+     * OK
+     */
+    200: TwitterUserListResponse;
+};
+
+export type ListTwitterMutesResponse = ListTwitterMutesResponses[keyof ListTwitterMutesResponses];
+
+export type MuteTwitterUserData = {
+    /**
+     * User to mute
+     */
+    body: TwitterUserIdRequest;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/platforms/twitter/accounts/{account_id}/mutes';
+};
+
+export type MuteTwitterUserErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the mutes extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account or user
+     */
+    404: ErrorResponse;
+    /**
+     * X accepted the request but did not make the change (platform.twitter.not_applied)
+     */
+    422: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type MuteTwitterUserError = MuteTwitterUserErrors[keyof MuteTwitterUserErrors];
+
+export type MuteTwitterUserResponses = {
+    /**
+     * OK
+     */
+    200: SuccessResponse;
+};
+
+export type MuteTwitterUserResponse = MuteTwitterUserResponses[keyof MuteTwitterUserResponses];
+
+export type UnmuteTwitterUserData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+        /**
+         * X user ID
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/platforms/twitter/accounts/{account_id}/mutes/{user_id}';
+};
+
+export type UnmuteTwitterUserErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the mutes extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account or user
+     */
+    404: ErrorResponse;
+    /**
+     * X accepted the request but did not make the change (platform.twitter.not_applied)
+     */
+    422: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type UnmuteTwitterUserError = UnmuteTwitterUserErrors[keyof UnmuteTwitterUserErrors];
+
+export type UnmuteTwitterUserResponses = {
+    /**
+     * OK
+     */
+    200: SuccessResponse;
+};
+
+export type UnmuteTwitterUserResponse = UnmuteTwitterUserResponses[keyof UnmuteTwitterUserResponses];
+
+export type GetTwitterPostData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+        /**
+         * The ID of the post on X
+         */
+        post_id: string;
+    };
+    query?: never;
+    url: '/platforms/twitter/accounts/{account_id}/posts/{post_id}';
+};
+
+export type GetTwitterPostErrors = {
+    /**
+     * Invalid parameter, or an account that is not an X account
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left or reached its spending limit
+     */
+    402: ErrorResponse;
+    /**
+     * The account was connected without the posts.read permission
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account, or no such post on X
+     */
+    404: ErrorResponse;
+    /**
+     * X's rate limit is reached. The Retry-After header says how many seconds to wait when X names it
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X did not answer or is unavailable. Try again later
+     */
+    503: ErrorResponse;
+};
+
+export type GetTwitterPostError = GetTwitterPostErrors[keyof GetTwitterPostErrors];
+
+export type GetTwitterPostResponses = {
+    /**
+     * OK
+     */
+    200: TwitterPostResponse;
+};
+
+export type GetTwitterPostResponse = GetTwitterPostResponses[keyof GetTwitterPostResponses];
+
+export type ListTwitterLikingUsersData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+        /**
+         * X post ID
+         */
+        post_id: string;
+    };
+    query?: {
+        /**
+         * Page size, 1 to 100, default 10
+         */
+        limit?: number;
+        /**
+         * next_cursor from the previous page
+         */
+        cursor?: string;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/posts/{post_id}/liking-users';
+};
+
+export type ListTwitterLikingUsersErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the likes extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account or post
+     */
+    404: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type ListTwitterLikingUsersError = ListTwitterLikingUsersErrors[keyof ListTwitterLikingUsersErrors];
+
+export type ListTwitterLikingUsersResponses = {
+    /**
+     * OK
+     */
+    200: TwitterUserListResponse;
+};
+
+export type ListTwitterLikingUsersResponse = ListTwitterLikingUsersResponses[keyof ListTwitterLikingUsersResponses];
+
+export type ListTwitterPostQuotesData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+        /**
+         * The ID of the post on X
+         */
+        post_id: string;
+    };
+    query?: {
+        /**
+         * Page size. X returns at least 10 per page here, so a lower value is a 400
+         */
+        limit?: number;
+        /**
+         * next_cursor of the previous page
+         */
+        cursor?: string;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/posts/{post_id}/quotes';
+};
+
+export type ListTwitterPostQuotesErrors = {
+    /**
+     * Invalid parameter, or an account that is not an X account
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left or reached its spending limit
+     */
+    402: ErrorResponse;
+    /**
+     * The account was connected without the posts.read permission
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account, or no such post on X
+     */
+    404: ErrorResponse;
+    /**
+     * X's rate limit is reached. The Retry-After header says how many seconds to wait when X names it
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X did not answer or is unavailable. Try again later
+     */
+    503: ErrorResponse;
+};
+
+export type ListTwitterPostQuotesError = ListTwitterPostQuotesErrors[keyof ListTwitterPostQuotesErrors];
+
+export type ListTwitterPostQuotesResponses = {
+    /**
+     * OK
+     */
+    200: TwitterPostListResponse;
+};
+
+export type ListTwitterPostQuotesResponse = ListTwitterPostQuotesResponses[keyof ListTwitterPostQuotesResponses];
+
+export type ListTwitterPostRepostedByData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+        /**
+         * The ID of the post on X
+         */
+        post_id: string;
+    };
+    query?: {
+        /**
+         * Page size
+         */
+        limit?: number;
+        /**
+         * next_cursor of the previous page
+         */
+        cursor?: string;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/posts/{post_id}/reposted-by';
+};
+
+export type ListTwitterPostRepostedByErrors = {
+    /**
+     * Invalid parameter, or an account that is not an X account
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left or reached its spending limit
+     */
+    402: ErrorResponse;
+    /**
+     * The account was connected without the posts.read permission
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account, or no such post on X
+     */
+    404: ErrorResponse;
+    /**
+     * X's rate limit is reached. The Retry-After header says how many seconds to wait when X names it
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X did not answer or is unavailable. Try again later
+     */
+    503: ErrorResponse;
+};
+
+export type ListTwitterPostRepostedByError = ListTwitterPostRepostedByErrors[keyof ListTwitterPostRepostedByErrors];
+
+export type ListTwitterPostRepostedByResponses = {
+    /**
+     * OK
+     */
+    200: TwitterUserListResponse;
+};
+
+export type ListTwitterPostRepostedByResponse = ListTwitterPostRepostedByResponses[keyof ListTwitterPostRepostedByResponses];
+
+export type ListTwitterPostRepostsData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+        /**
+         * The ID of the post on X
+         */
+        post_id: string;
+    };
+    query?: {
+        /**
+         * Page size
+         */
+        limit?: number;
+        /**
+         * next_cursor of the previous page
+         */
+        cursor?: string;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/posts/{post_id}/reposts';
+};
+
+export type ListTwitterPostRepostsErrors = {
+    /**
+     * Invalid parameter, or an account that is not an X account
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left or reached its spending limit
+     */
+    402: ErrorResponse;
+    /**
+     * The account was connected without the posts.read permission
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account, or no such post on X
+     */
+    404: ErrorResponse;
+    /**
+     * X's rate limit is reached. The Retry-After header says how many seconds to wait when X names it
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X did not answer or is unavailable. Try again later
+     */
+    503: ErrorResponse;
+};
+
+export type ListTwitterPostRepostsError = ListTwitterPostRepostsErrors[keyof ListTwitterPostRepostsErrors];
+
+export type ListTwitterPostRepostsResponses = {
+    /**
+     * OK
+     */
+    200: TwitterPostListResponse;
+};
+
+export type ListTwitterPostRepostsResponse = ListTwitterPostRepostsResponses[keyof ListTwitterPostRepostsResponses];
+
+export type RepostTwitterPostData = {
+    /**
+     * The post to repost
+     */
+    body: TwitterRepostRequest;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/platforms/twitter/accounts/{account_id}/reposts';
+};
+
+export type RepostTwitterPostErrors = {
+    /**
+     * Invalid parameter, or an account that is not an X account
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left or reached its spending limit
+     */
+    402: ErrorResponse;
+    /**
+     * The account was connected without the posts.write permission
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account, or no such post on X
+     */
+    404: ErrorResponse;
+    /**
+     * X accepted the request but did not make the change (platform.twitter.not_applied)
+     */
+    422: ErrorResponse;
+    /**
+     * X's rate limit is reached. The Retry-After header says how many seconds to wait when X names it
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X did not answer or is unavailable. Try again later
+     */
+    503: ErrorResponse;
+};
+
+export type RepostTwitterPostError = RepostTwitterPostErrors[keyof RepostTwitterPostErrors];
+
+export type RepostTwitterPostResponses = {
+    /**
+     * Post reposted
+     */
+    200: SuccessResponse;
+};
+
+export type RepostTwitterPostResponse = RepostTwitterPostResponses[keyof RepostTwitterPostResponses];
+
+export type UndoTwitterRepostData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+        /**
+         * The ID of the reposted post on X
+         */
+        post_id: string;
+    };
+    query?: never;
+    url: '/platforms/twitter/accounts/{account_id}/reposts/{post_id}';
+};
+
+export type UndoTwitterRepostErrors = {
+    /**
+     * Invalid parameter, or an account that is not an X account
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left or reached its spending limit
+     */
+    402: ErrorResponse;
+    /**
+     * The account was connected without the posts.write permission
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account, or no such post on X
+     */
+    404: ErrorResponse;
+    /**
+     * X accepted the request but did not make the change (platform.twitter.not_applied)
+     */
+    422: ErrorResponse;
+    /**
+     * X's rate limit is reached. The Retry-After header says how many seconds to wait when X names it
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X did not answer or is unavailable. Try again later
+     */
+    503: ErrorResponse;
+};
+
+export type UndoTwitterRepostError = UndoTwitterRepostErrors[keyof UndoTwitterRepostErrors];
+
+export type UndoTwitterRepostResponses = {
+    /**
+     * Repost removed
+     */
+    200: SuccessResponse;
+};
+
+export type UndoTwitterRepostResponse = UndoTwitterRepostResponses[keyof UndoTwitterRepostResponses];
+
+export type SearchTwitterCommunitiesData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+    };
+    query: {
+        /**
+         * Words to look for, up to 4096 characters
+         */
+        query: string;
+        /**
+         * Page size. X returns at least 10 per page here, so a lower value is a 400
+         */
+        limit?: number;
+        /**
+         * next_cursor of the previous page
+         */
+        cursor?: string;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/search/communities';
+};
+
+export type SearchTwitterCommunitiesErrors = {
+    /**
+     * Invalid parameter, or an account that is not an X account
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left or reached its spending limit
+     */
+    402: ErrorResponse;
+    /**
+     * The account was connected without the posts.read permission
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account
+     */
+    404: ErrorResponse;
+    /**
+     * X's rate limit is reached. The Retry-After header says how many seconds to wait when X names it
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X did not answer or is unavailable. Try again later
+     */
+    503: ErrorResponse;
+};
+
+export type SearchTwitterCommunitiesError = SearchTwitterCommunitiesErrors[keyof SearchTwitterCommunitiesErrors];
+
+export type SearchTwitterCommunitiesResponses = {
+    /**
+     * OK
+     */
+    200: TwitterCommunityListResponse;
+};
+
+export type SearchTwitterCommunitiesResponse = SearchTwitterCommunitiesResponses[keyof SearchTwitterCommunitiesResponses];
+
+export type SearchTwitterNewsData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+    };
+    query: {
+        /**
+         * Words to look for, up to 2048 characters
+         */
+        query: string;
+        /**
+         * How many hours back to look
+         */
+        max_age_hours?: number;
+        /**
+         * Number of stories
+         */
+        limit?: number;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/search/news';
+};
+
+export type SearchTwitterNewsErrors = {
+    /**
+     * Invalid parameter, or an account that is not an X account
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left or reached its spending limit
+     */
+    402: ErrorResponse;
+    /**
+     * The account was connected without the posts.read permission
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account
+     */
+    404: ErrorResponse;
+    /**
+     * X's rate limit is reached. The Retry-After header says how many seconds to wait when X names it
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X did not answer or is unavailable. Try again later
+     */
+    503: ErrorResponse;
+};
+
+export type SearchTwitterNewsError = SearchTwitterNewsErrors[keyof SearchTwitterNewsErrors];
+
+export type SearchTwitterNewsResponses = {
+    /**
+     * OK
+     */
+    200: TwitterNewsListResponse;
+};
+
+export type SearchTwitterNewsResponse = SearchTwitterNewsResponses[keyof SearchTwitterNewsResponses];
+
+export type SearchTwitterPostsData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+    };
+    query: {
+        /**
+         * The search, in X's query language, for example from:jane launch -is:retweet. Up to 512 characters, 1024 with archive=true
+         */
+        query: string;
+        /**
+         * Search every post since March 2006 instead of the last 7 days
+         */
+        archive?: boolean;
+        /**
+         * Only posts from this time on, ISO 8601 with a time zone, for example 2026-12-20T00:00:00Z
+         */
+        start_time?: string;
+        /**
+         * Only posts before this time, ISO 8601 with a time zone
+         */
+        end_time?: string;
+        /**
+         * Page size. X returns at least 10 per page here, so a lower value is a 400
+         */
+        limit?: number;
+        /**
+         * next_cursor of the previous page
+         */
+        cursor?: string;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/search/posts';
+};
+
+export type SearchTwitterPostsErrors = {
+    /**
+     * Invalid parameter, or an account that is not an X account
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left or reached its spending limit
+     */
+    402: ErrorResponse;
+    /**
+     * The account was connected without the posts.read permission
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account
+     */
+    404: ErrorResponse;
+    /**
+     * X's rate limit is reached. The Retry-After header says how many seconds to wait when X names it
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X did not answer or is unavailable. Try again later
+     */
+    503: ErrorResponse;
+};
+
+export type SearchTwitterPostsError = SearchTwitterPostsErrors[keyof SearchTwitterPostsErrors];
+
+export type SearchTwitterPostsResponses = {
+    /**
+     * OK
+     */
+    200: TwitterPostListResponse;
+};
+
+export type SearchTwitterPostsResponse = SearchTwitterPostsResponses[keyof SearchTwitterPostsResponses];
+
+export type CountTwitterPostsData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+    };
+    query: {
+        /**
+         * The search, in X's query language, for example from:jane launch -is:retweet. Up to 512 characters, 1024 with archive=true
+         */
+        query: string;
+        /**
+         * Count since March 2006 instead of the last 7 days
+         */
+        archive?: boolean;
+        /**
+         * Only posts from this time on, ISO 8601 with a time zone, for example 2026-12-20T00:00:00Z
+         */
+        start_time?: string;
+        /**
+         * Only posts before this time, ISO 8601 with a time zone
+         */
+        end_time?: string;
+        /**
+         * The span of time each count covers
+         */
+        granularity?: 'minute' | 'hour' | 'day';
+        /**
+         * next_cursor of the previous page
+         */
+        cursor?: string;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/search/posts/counts';
+};
+
+export type CountTwitterPostsErrors = {
+    /**
+     * Invalid parameter, an account that is not an X account, or archive=true without a saved Bearer Token (byok.bearer_token_missing)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left or reached its spending limit
+     */
+    402: ErrorResponse;
+    /**
+     * The account was connected without the posts.read permission
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account
+     */
+    404: ErrorResponse;
+    /**
+     * X's rate limit is reached. The Retry-After header says how many seconds to wait when X names it
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X did not answer or is unavailable. Try again later
+     */
+    503: ErrorResponse;
+};
+
+export type CountTwitterPostsError = CountTwitterPostsErrors[keyof CountTwitterPostsErrors];
+
+export type CountTwitterPostsResponses = {
+    /**
+     * OK
+     */
+    200: TwitterPostCountsResponse;
+};
+
+export type CountTwitterPostsResponse = CountTwitterPostsResponses[keyof CountTwitterPostsResponses];
+
+export type SearchTwitterUsersData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+    };
+    query: {
+        /**
+         * A name or username, up to 50 characters
+         */
+        query: string;
+        /**
+         * Page size
+         */
+        limit?: number;
+        /**
+         * next_cursor of the previous page
+         */
+        cursor?: string;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/search/users';
+};
+
+export type SearchTwitterUsersErrors = {
+    /**
+     * Invalid parameter, or an account that is not an X account
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left or reached its spending limit
+     */
+    402: ErrorResponse;
+    /**
+     * The account was connected without the posts.read permission
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account
+     */
+    404: ErrorResponse;
+    /**
+     * X's rate limit is reached. The Retry-After header says how many seconds to wait when X names it
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X did not answer or is unavailable. Try again later
+     */
+    503: ErrorResponse;
+};
+
+export type SearchTwitterUsersError = SearchTwitterUsersErrors[keyof SearchTwitterUsersErrors];
+
+export type SearchTwitterUsersResponses = {
+    /**
+     * OK
+     */
+    200: TwitterUserListResponse;
+};
+
+export type SearchTwitterUsersResponse = SearchTwitterUsersResponses[keyof SearchTwitterUsersResponses];
+
+export type ListTwitterSpacesData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+    };
+    query?: {
+        /**
+         * Comma-separated Space IDs, at most 100
+         */
+        ids?: string;
+        /**
+         * Comma-separated X user IDs, at most 100: Spaces these users created
+         */
+        creator_ids?: string;
+        /**
+         * Words to search in Space titles, at most 2048 characters
+         */
+        query?: string;
+        /**
+         * With query: how many Spaces to return, 1 to 100, default 10
+         */
+        limit?: number;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/spaces';
+};
+
+export type ListTwitterSpacesErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the spaces extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account
+     */
+    404: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type ListTwitterSpacesError = ListTwitterSpacesErrors[keyof ListTwitterSpacesErrors];
+
+export type ListTwitterSpacesResponses = {
+    /**
+     * OK
+     */
+    200: TwitterSpaceListResponse;
+};
+
+export type ListTwitterSpacesResponse = ListTwitterSpacesResponses[keyof ListTwitterSpacesResponses];
+
+export type GetTwitterSpaceData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+        /**
+         * X Space ID
+         */
+        space_id: string;
+    };
+    query?: never;
+    url: '/platforms/twitter/accounts/{account_id}/spaces/{space_id}';
+};
+
+export type GetTwitterSpaceErrors = {
+    /**
+     * Invalid parameter, or the account is not an X account (validation.platform_unsupported)
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left, or reached its spending limit (platform.twitter.usage_capped)
+     */
+    402: ErrorResponse;
+    /**
+     * The account does not have the spaces extra permission (account.extra_permission_missing), or X does not permit this
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account or Space, or the Space has ended
+     */
+    404: ErrorResponse;
+    /**
+     * X rate limit reached; retry after meta.retry_after_seconds
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X is unavailable; retry later
+     */
+    503: ErrorResponse;
+};
+
+export type GetTwitterSpaceError = GetTwitterSpaceErrors[keyof GetTwitterSpaceErrors];
+
+export type GetTwitterSpaceResponses = {
+    /**
+     * OK
+     */
+    200: TwitterSpace;
+};
+
+export type GetTwitterSpaceResponse = GetTwitterSpaceResponses[keyof GetTwitterSpaceResponses];
+
+export type ListTwitterTrendsData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+    };
+    query: {
+        /**
+         * The WOEID of the place
+         */
+        woeid: number;
+        /**
+         * Number of trends
+         */
+        limit?: number;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/trends';
+};
+
+export type ListTwitterTrendsErrors = {
+    /**
+     * Invalid parameter, or an account that is not an X account
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left or reached its spending limit
+     */
+    402: ErrorResponse;
+    /**
+     * The account was connected without the posts.read permission
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account, or a place X has no trends for
+     */
+    404: ErrorResponse;
+    /**
+     * X's rate limit is reached. The Retry-After header says how many seconds to wait when X names it
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X did not answer or is unavailable. Try again later
+     */
+    503: ErrorResponse;
+};
+
+export type ListTwitterTrendsError = ListTwitterTrendsErrors[keyof ListTwitterTrendsErrors];
+
+export type ListTwitterTrendsResponses = {
+    /**
+     * OK
+     */
+    200: TwitterTrendListResponse;
+};
+
+export type ListTwitterTrendsResponse = ListTwitterTrendsResponses[keyof ListTwitterTrendsResponses];
+
+export type LookupTwitterUsersData = {
+    body?: never;
+    path: {
+        /**
+         * Connected X account ID
+         */
+        account_id: string;
+    };
+    query?: {
+        /**
+         * Comma-separated X user IDs, up to 100
+         */
+        ids?: string;
+        /**
+         * Comma-separated usernames without @, up to 100
+         */
+        usernames?: string;
+    };
+    url: '/platforms/twitter/accounts/{account_id}/users';
+};
+
+export type LookupTwitterUsersErrors = {
+    /**
+     * Invalid parameter, or an account that is not an X account
+     */
+    400: ErrorResponse;
+    /**
+     * Invalid or missing API key
+     */
+    401: ErrorResponse;
+    /**
+     * Your X developer app has no credits left or reached its spending limit
+     */
+    402: ErrorResponse;
+    /**
+     * The account was connected without the posts.read permission
+     */
+    403: ErrorResponse;
+    /**
+     * Unknown account
+     */
+    404: ErrorResponse;
+    /**
+     * X's rate limit is reached. The Retry-After header says how many seconds to wait when X names it
+     */
+    429: ErrorResponse;
+    /**
+     * X does not allow this for your X developer app, or for the account itself (resource.not_supported)
+     */
+    501: ErrorResponse;
+    /**
+     * X did not answer or is unavailable. Try again later
+     */
+    503: ErrorResponse;
+};
+
+export type LookupTwitterUsersError = LookupTwitterUsersErrors[keyof LookupTwitterUsersErrors];
+
+export type LookupTwitterUsersResponses = {
+    /**
+     * OK
+     */
+    200: TwitterUserLookupResponse;
+};
+
+export type LookupTwitterUsersResponse = LookupTwitterUsersResponses[keyof LookupTwitterUsersResponses];
+
 export type SendWhatsappTemplateData = {
     /**
      * Recipient, template name, language, and components
@@ -15054,6 +18200,10 @@ export type UpdatePostErrors = {
      */
     401: ErrorResponse;
     /**
+     * The X account has no paid X subscription, which X requires for an edit (platform.twitter.subscription_required)
+     */
+    403: ErrorResponse;
+    /**
      * Post not found, or queue_id names a Queue that does not exist (queue.not_found)
      */
     404: ErrorResponse;
@@ -15062,9 +18212,13 @@ export type UpdatePostErrors = {
      */
     409: ErrorResponse;
     /**
-     * A target account's platform does not support publishing posts, such as Telegram or WhatsApp (account.platform_unsupported)
+     * A target account's platform does not support publishing posts, such as Telegram or WhatsApp (account.platform_unsupported), or X refused the edit (platform.twitter.edit_refused)
      */
     422: ErrorResponse;
+    /**
+     * The edit was not sent to X, or X did not confirm it (platform.twitter.edit_not_sent, platform.twitter.edit_unconfirmed)
+     */
+    503: ErrorResponse;
 };
 
 export type UpdatePostError = UpdatePostErrors[keyof UpdatePostErrors];
@@ -15149,7 +18303,12 @@ export type GetPostMetricsData = {
          */
         post_id: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * X only, for posts of the last 29 days: also return the metrics X gives only to the author of the post. X bills one more post read ($0.005) to your X app. Default false.
+         */
+        private_metrics?: boolean;
+    };
     url: '/posts/{post_id}/metrics';
 };
 
