@@ -858,7 +858,7 @@ export const getAnalyticsOverview = <ThrowOnError extends boolean = false>(optio
 /**
  * List Automations
  *
- * Lists your Automations, newest first. Filter to one account with account_id.
+ * Lists your Automations, newest first, with their counts and the state of the account each one sends from. Filter to one account with account_id.
  */
 export const listAutomations = <ThrowOnError extends boolean = false>(options?: Options<ListAutomationsData, ThrowOnError>): RequestResult<ListAutomationsResponses, ListAutomationsErrors, ThrowOnError> => (options?.client ?? client).get<ListAutomationsResponses, ListAutomationsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -869,7 +869,7 @@ export const listAutomations = <ThrowOnError extends boolean = false>(options?: 
 /**
  * Create an Automation
  *
- * Creates an Automation on an Instagram or Facebook account. When a comment or DM on the account matches its filters, its actions are carried out within seconds, with no code on your side. Each action costs what the same API call costs: reply_comment and send_dm cost 1 credit, private_reply and hide_comment are free. The first step's actions depend on the trigger: a comment trigger allows hide_comment, reply_comment and private_reply; a dm trigger allows send_dm. Steps after start run when the person taps one of your postback buttons, and may only send DMs. An account holds at most 50 Automations. Comments and messages sent by the account itself never trigger it; on Facebook that is the Page, so a Page admin commenting from their personal profile does trigger it. A dm Automation answers the same person at most 5 times an hour. Besides automations:write, a scoped key needs the scope each action's own API call needs: inbox:write for hide_comment, reply_comment and private_reply, dms:send for send_dm. Send follow_gate instead of steps to build a Follow gate: the commenter gets a private reply with a button, and a tap sends the link if they follow the account, otherwise a follow-first message with a button to try again. Instagram only.
+ * Creates an Automation on an Instagram or Facebook account. When a comment or DM on the account matches its filters, its actions are carried out with no code on your side, usually within seconds. When many comments or messages arrive in a short time, public replies are spread out and those without room are skipped, while private replies and DMs wait until there is room. Give each reply_comment at least 5 different texts, because one text goes out only so often in a short time. Each action costs what the same API call costs: reply_comment and send_dm cost 1 credit, private_reply and hide_comment are free. The first step's actions depend on the trigger: a comment trigger allows hide_comment, reply_comment and private_reply; a dm trigger allows send_dm. Steps after start run when the person taps one of your postback buttons, and may only send DMs. An account holds at most 50 Automations. Comments and messages sent by the account itself never trigger it; on Facebook that is the Page, so a Page admin commenting from their personal profile does trigger it. A dm Automation answers the same person at most 5 times an hour. Besides automations:write, a scoped key needs the scope each action's own API call needs: inbox:write for hide_comment, reply_comment and private_reply, dms:send for send_dm. Send follow_gate instead of steps to build a Follow gate: the commenter gets a private reply with a button, and a tap sends the link if they follow the account, otherwise a follow-first message with a button to try again. Instagram only.
  */
 export const createAutomation = <ThrowOnError extends boolean = false>(options: Options<CreateAutomationData, ThrowOnError>): RequestResult<CreateAutomationResponses, CreateAutomationErrors, ThrowOnError> => (options.client ?? client).post<CreateAutomationResponses, CreateAutomationErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -884,7 +884,7 @@ export const createAutomation = <ThrowOnError extends boolean = false>(options: 
 /**
  * Delete an Automation
  *
- * Deletes an Automation and its run history. Buttons it already sent stop doing anything.
+ * Deletes an Automation and its run history. Actions that are waiting are not sent, and buttons it already sent stop doing anything.
  */
 export const deleteAutomation = <ThrowOnError extends boolean = false>(options: Options<DeleteAutomationData, ThrowOnError>): RequestResult<DeleteAutomationResponses, DeleteAutomationErrors, ThrowOnError> => (options.client ?? client).delete<DeleteAutomationResponses, DeleteAutomationErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -895,7 +895,7 @@ export const deleteAutomation = <ThrowOnError extends boolean = false>(options: 
 /**
  * Get an Automation
  *
- * Returns one Automation with its fired, sent and failed counts.
+ * Returns one Automation with its counts of runs and of actions sent, failed, skipped and waiting. sending says whether its account can send at its normal pace right now.
  */
 export const getAutomation = <ThrowOnError extends boolean = false>(options: Options<GetAutomationData, ThrowOnError>): RequestResult<GetAutomationResponses, GetAutomationErrors, ThrowOnError> => (options.client ?? client).get<GetAutomationResponses, GetAutomationErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -906,7 +906,7 @@ export const getAutomation = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * Update an Automation
  *
- * Updates the fields you send and keeps the rest. Set status to paused to stop the Automation and to active to resume it. steps replaces the whole list. Changed steps or post_ids must meet the same rules as creation. Renaming or pausing needs only automations:write; resuming, or changing steps, post_ids or once_per_person, also needs each action's own scope.
+ * Updates the fields you send and keeps the rest. Set status to paused to stop the Automation and to active to resume it. Pausing skips the actions that are waiting, and removing a step or an action skips the ones waiting for it. steps replaces the whole list. Changed steps or post_ids must meet the same rules as creation. Renaming or pausing needs only automations:write; resuming, or changing steps, post_ids or once_per_person, also needs each action's own scope.
  */
 export const updateAutomation = <ThrowOnError extends boolean = false>(options: Options<UpdateAutomationData, ThrowOnError>): RequestResult<UpdateAutomationResponses, UpdateAutomationErrors, ThrowOnError> => (options.client ?? client).patch<UpdateAutomationResponses, UpdateAutomationErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -921,7 +921,7 @@ export const updateAutomation = <ThrowOnError extends boolean = false>(options: 
 /**
  * List an Automation's runs
  *
- * Lists the Automation's runs from the last 30 days, newest first, with the outcome of each action. A failed action carries the error code the same API call would have returned.
+ * Lists the Automation's runs from the last 30 days, newest first, with the outcome of each action: sent, failed, waiting or skipped. A failed action carries the error code the same API call would have returned, a skipped one its skip_reason. A waiting action is sent later, and its entry then changes to sent, failed or skipped.
  */
 export const listAutomationFirings = <ThrowOnError extends boolean = false>(options: Options<ListAutomationFiringsData, ThrowOnError>): RequestResult<ListAutomationFiringsResponses, ListAutomationFiringsErrors, ThrowOnError> => (options.client ?? client).get<ListAutomationFiringsResponses, ListAutomationFiringsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

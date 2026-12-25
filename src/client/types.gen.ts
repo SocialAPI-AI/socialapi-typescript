@@ -181,13 +181,22 @@ export type Action = {
 export type ActionOutcome = {
     action: string;
     /**
-     * The error code the same API call would have returned
+     * Only with failed. The error code the same API call would have returned
      */
     error_code?: string;
+    /**
+     * Only with skipped. rate_limit: many comments arrived in a short time and there was no room for this public reply. repeated_text: every text of the public reply was used too often in a short time, so add more texts. already_replied: another automation already replied to this comment in public. account_held: the platform had stopped sending from the account. expired: a private reply or DM could not be sent in the time it may wait. automation_changed: the automation was paused, or the step or action removed, while it waited
+     */
+    skip_reason?: ActionSkipReason;
+    /**
+     * sent: carried out. failed: refused with an error, see error_code. waiting: will be sent later, then changes to sent, failed or skipped. A public reply waits up to 15 minutes, a private reply up to 24 hours, a DM up to 23. skipped: will not be sent, because of a limit or a change to the automation, see skip_reason
+     */
     status: ActionOutcomeStatus;
 };
 
-export type ActionOutcomeStatus = 'sent' | 'failed';
+export type ActionOutcomeStatus = 'sent' | 'failed' | 'waiting' | 'skipped';
+
+export type ActionSkipReason = 'rate_limit' | 'repeated_text' | 'already_replied' | 'account_held' | 'expired' | 'automation_changed';
 
 export type ActionType = 'hide_comment' | 'reply_comment' | 'private_reply' | 'send_dm';
 
@@ -968,7 +977,7 @@ export type Automation = {
     id: string;
     name: string;
     /**
-     * Reach each person at most once. A run in which every action failed does not count
+     * Reach each person at most once. A run in which nothing was sent and nothing is waiting does not count
      */
     once_per_person: boolean;
     /**
@@ -976,9 +985,17 @@ export type Automation = {
      */
     post_ids?: Array<string>;
     /**
+     * Whether the account can send at its normal pace right now
+     */
+    sending: AutomationSending;
+    /**
      * Actions carried out successfully
      */
     sent_count: number;
+    /**
+     * Actions not sent because of a limit or a change to the automation
+     */
+    skipped_count: number;
     status: AutomationStatus;
     /**
      * Up to 10 Steps forming a graph. One must have the key "start"
@@ -989,12 +1006,35 @@ export type Automation = {
      */
     trigger: AutomationTrigger;
     updated_at: string;
+    /**
+     * Actions waiting right now. Each will be sent, fail or be skipped later
+     */
+    waiting_count: number;
 };
 
 export type AutomationListResponse = {
     count: number;
     data: Array<Automation>;
 };
+
+export type AutomationSending = {
+    /**
+     * Omitted when status is normal. For held, platform_block: Meta blocked the account for a time and nothing is sent. platform_limit: Meta's own rate limit was reached and nothing is sent. messaging_restricted: Meta stopped private replies and DMs, which can last weeks, while public replies go on. For slowed, recent_block: Meta blocked the account a short time ago, so public replies are accepted at a slower pace. volume: many comments or messages arrived in a short time
+     */
+    reason?: AutomationSendingReason;
+    /**
+     * normal: actions are sent as usual. slowed: some public replies are spread out or skipped, and other actions may wait. held: the platform stopped sending from the account, reason says what is stopped
+     */
+    status: AutomationSendingStatus;
+    /**
+     * When the state named by reason ends. For messaging_restricted it is the date Meta named, or when sending is tried next if Meta named none, and it can move later. Omitted for volume and when status is normal
+     */
+    until?: string;
+};
+
+export type AutomationSendingReason = 'platform_block' | 'platform_limit' | 'messaging_restricted' | 'recent_block' | 'volume';
+
+export type AutomationSendingStatus = 'normal' | 'slowed' | 'held';
 
 export type AutomationStatus = 'active' | 'paused';
 
@@ -1284,7 +1324,7 @@ export type CreateAutomationParams = {
      */
     name: string;
     /**
-     * Reach each person at most once. A run in which every action failed does not count. Defaults to false
+     * Reach each person at most once. A run in which nothing was sent and nothing is waiting does not count. Defaults to false
      */
     once_per_person?: boolean;
     /**
@@ -4458,7 +4498,7 @@ export type TestWebhookRequest = {
 
 export type TextAction = {
     /**
-     * 1 to 10 variants, each 1 to 1000 characters, or at most 640 for a private_reply or send_dm whose step has buttons; one is picked at random each time
+     * 1 to 10 variants, each 1 to 1000 characters, or at most 640 for a private_reply or send_dm whose step has buttons. A public reply uses the text that has gone unused the longest, a private reply or DM picks one at random. Give each public reply at least 5 different texts, because one text goes out only so often in a short time
      */
     texts: Array<string>;
 };
